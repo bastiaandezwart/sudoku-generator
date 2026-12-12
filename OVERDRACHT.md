@@ -58,7 +58,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 5. **Instellingen:** grootte/niveau kiezen start meteen een nieuwe puzzel (`requestNew` → vraagt eerst als je bezig bent).
 6. **Spel:** `startGame`, `buildBoard` (DOM per blok, dus `data-index` ≠ DOM-volgorde), `render`, `tapCell`/`tapPick`, `place`, `erase`, `hint`, `afterChange`, `win`.
 7. **Stickerboek:** `PAGES`, `renderBook`, `applyPages`, `flipTo` (3D-omslaan), `coverScene()` (getekende reservekaft in SVG).
-8. **Plakken:** `stickIt`. Een eigen rAF-"camera" scrollt mee terwijl de sticker zweeft. Daarna bladert het boek en vliegt de sticker naar zijn plekje, midden in beeld.
+8. **Plakken en feest:** `stickIt`, `pageJustFilled`, `megaParty`, `startFireworks`. Een eigen rAF-"camera" scrollt mee terwijl de sticker zweeft. Daarna bladert het boek en vliegt de sticker naar zijn plekje, midden in beeld.
 9. **Ouderscherm:** `renderParent`, `openParent` (met een rekensommetje als poort), `summarize`.
 10. **Start:** `boot()` en `window.claude.hot` voor live updates in de viewer.
 
@@ -82,6 +82,7 @@ Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes moge
 - **Niveau** = kleur en sterren (groen ★, blauw ★★, goud ★★★). **Grootte** = vorm: 4×4 rond, 6×6 vierkant met ronde hoeken.
 - Geen herhaling: een sticker komt pas dubbel als de hele set binnen is, en nooit twee keer dezelfde achter elkaar.
 - Stickers zonder niveau (uit de allereerste versie) worden bij het laden opgeruimd; dat wilde Bastiaan zo. Stickers die eerder met een 6×6-puzzel verdiend werden maar uit een 4×4-set kwamen, staan op de 4×4-bladzijden.
+- **Bladzijde vol** (`pageJustFilled`, alleen bij de 25e *verschillende* sticker): `megaParty(key)` toont een schermvullend feest met vuurwerk en confetti op een canvas (`startFireworks`, ± 9 s, max. ± 3300 deeltjes), "GOED GEDAAN EVI!", fanfare en knallen. Werkt via plakken én via "Puzzel bekijken". Op een volle bladzijde staat de knop "🏆 Vol!" om het opnieuw af te spelen. Bij "minder beweging" alleen de tekst, zonder vuurwerk.
 - Vermijd emoji die vierkante plaatjes zijn (🎆 🎇 🌠). Hun schaduw op een leeg plekje wordt een blok.
 
 ### Boek en kaft

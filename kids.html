@@ -584,6 +584,64 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .link-btn { border: 0; background: none; color: var(--muted); font-weight: 500; text-decoration: underline; padding: 6px; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 
+/* --- groot feest: een bladzijde is vol --- */
+.mega {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(ellipse at 50% 35%, #5a2f9c 0%, #2b1760 55%, #150b33 100%);
+  animation: mega-in 0.4s ease-out;
+}
+@keyframes mega-in { from { opacity: 0; } to { opacity: 1; } }
+#mega-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mega-card { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 520px; width: 100%; }
+.mega-trophy { font-family: var(--emoji); font-size: clamp(3.5rem, 16vw, 5.5rem); line-height: 1; animation: trophy 1.2s ease-in-out infinite alternate; filter: drop-shadow(0 6px 14px rgb(255 200 40 / 0.6)); }
+@keyframes trophy { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(8deg) scale(1.1); } }
+.mega-title { margin: 0; display: grid; gap: 4px; line-height: 0.95; font-weight: 700; animation: pop 0.6s ease-out; }
+.mega-line { display: block; white-space: nowrap; font-size: clamp(2.3rem, 11vw, 4.6rem); }
+.mega-line.name { font-size: clamp(3.6rem, 19vw, 7.5rem); }
+.mega-title .ch {
+  display: inline-block;
+  text-shadow: 0 4px 0 rgb(0 0 0 / 0.25), 0 0 18px rgb(255 255 255 / 0.35);
+  animation: jump 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+.mega-title .sp { display: inline-block; width: 0.35em; }
+@keyframes jump { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-0.22em) rotate(-6deg); } 60% { transform: translateY(-0.1em) rotate(4deg); } }
+.mega-sub { margin: 0; color: #fff; font-weight: 600; font-size: 1.15rem; text-shadow: 0 2px 0 rgb(0 0 0 / 0.3); text-wrap: balance; }
+.mega-stickers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px;
+  width: min(100%, 320px);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25);
+}
+.mega-stickers span { font-family: var(--emoji); font-size: clamp(1.3rem, 6vw, 1.8rem); line-height: 1.2; opacity: 0; animation: sticker-in 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) forwards; animation-delay: calc(0.6s + var(--i) * 0.07s); }
+@keyframes sticker-in { from { opacity: 0; transform: scale(0.2) rotate(-30deg); } to { opacity: 1; transform: none; } }
+.mega .big-btn { min-width: 220px; font-size: 1.5rem; }
+.full-chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-left: 4px;
+  background: linear-gradient(135deg, #ffd43b, #ff9f1c);
+  color: #5a3a00;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 rgb(160 90 0 / 0.35);
+  animation: chip-glow 1.6s ease-in-out infinite alternate;
+}
+@keyframes chip-glow { to { box-shadow: 0 2px 0 rgb(160 90 0 / 0.35), 0 0 12px rgb(255 190 40 / 0.9); } }
+@media (prefers-reduced-motion: reduce) { .mega-stickers span { opacity: 1; } }
+
 /* --- ouderscherm --- */
 .parent-btn { border: 0; background: none; color: var(--lilac); font-weight: 600; font-size: 0.8rem; text-decoration: underline; padding: 4px; }
 .parent-overlay {
@@ -765,6 +823,17 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   </div>
 </div>
 <canvas id="confetti" hidden></canvas>
+
+<div class="mega" id="mega" hidden role="dialog" aria-modal="true" aria-labelledby="mega-title">
+  <canvas id="mega-canvas"></canvas>
+  <div class="mega-card">
+    <div class="mega-trophy" aria-hidden="true">🏆</div>
+    <h2 class="mega-title" id="mega-title" aria-label="Goed gedaan, Evi!"></h2>
+    <p class="mega-sub" id="mega-sub"></p>
+    <div class="mega-stickers" id="mega-stickers" aria-hidden="true"></div>
+    <button class="big-btn" type="button" id="mega-close">Hoera!</button>
+  </div>
+</div>
 
 <div class="parent-overlay" id="parent" hidden role="dialog" aria-modal="true" aria-labelledby="parent-title">
   <div class="parent-card">
@@ -962,6 +1031,34 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       } catch (e) { /* geen geluid */ }
     },
     slap() { tone(140, 0.14, 'sine', 0, 0.22); tone(1100, 0.07, 'triangle', 0.02, 0.07); },
+    boom(big) {
+      if (!settings.sound) return;
+      try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        const t = actx.currentTime;
+        const len = Math.floor(actx.sampleRate * (big ? 1.1 : 0.7));
+        const buf = actx.createBuffer(1, len, actx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.pow(1 - i / len, big ? 2.2 : 3);
+          d[i] = (Math.random() * 2 - 1) * env * (i % 997 < 30 && i > len * 0.15 ? 2.2 : 1); // knal + knetter
+        }
+        const src = actx.createBufferSource();
+        src.buffer = buf;
+        const f = actx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(big ? 1600 : 2600, t);
+        f.frequency.exponentialRampToValueAtTime(400, t + 0.6);
+        const g = actx.createGain();
+        g.gain.value = big ? 0.5 : 0.28;
+        src.connect(f).connect(g).connect(actx.destination);
+        src.start(t);
+      } catch (e) { /* geen geluid */ }
+    },
+    fanfare() {
+      const notes = [[523, 0, 0.18], [659, 0.18, 0.18], [784, 0.36, 0.18], [1047, 0.54, 0.4], [784, 0.98, 0.16], [1047, 1.16, 0.7]];
+      notes.forEach(function (n) { tone(n[0], n[2] + 0.1, 'triangle', n[1], 0.16); tone(n[0] / 2, n[2] + 0.1, 'sine', n[1], 0.08); });
+    },
     shuffle() { [0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach(function (w, k) { tone(520 + k * 80, 0.06, 'triangle', w, 0.06); }); },
     win() { [523, 659, 784, 1047, 1319].forEach(function (f, k) { tone(f, 0.3, 'triangle', k * 0.11, 0.14); }); },
   };
@@ -1543,7 +1640,9 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       const c = stickerCounts(key);
       html += '<div class="page lvl-' + level + ' size-' + size + '" data-page="' + (idx + 1) + '">' +
         '<p class="page-head"><span class="size-chip">' + size + '×' + size + '</span><span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level] +
-        '<span class="tally">' + ownedCount(key) + ' van de ' + pool.length + '</span></p><div class="slots">';
+        '<span class="tally">' + ownedCount(key) + ' van de ' + pool.length + '</span>' +
+        (ownedCount(key) === pool.length ? '<button class="full-chip" type="button" data-key="' + key + '" aria-label="Bladzijde vol! Feest nog eens afspelen">🏆 Vol!</button>' : '') +
+        '</p><div class="slots">';
       pool.forEach(function (s, k) {
         html += '<span class="slot" data-s="' + s + '">' +
           (c[s] > 0 ? stickerHtml(key, s, c[s], tilt(k)) : '<span class="ghost" aria-hidden="true">' + s + '</span>') + '</span>';
@@ -1715,6 +1814,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       if (st) st.classList.add('slap');
       sounds.slap();
       persist();
+      if (pageJustFilled(entry)) { wait(reduceMotion() ? 0 : 900).then(function () { megaParty(keyOf(entry)); }); return; }
       const key = keyOf(entry);
       const left = STICKER_SETS[key].length - ownedCount(key);
       const what = entry.size + '×' + entry.size + ' ' + STARS[entry.level];
@@ -1741,12 +1841,196 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
   function closeParty() {
     els.party.hidden = true;
+    const entry = pendingSticker;
     if (pendingSticker) { pendingSticker = null; renderBook(); persist(); }
+    if (entry && pageJustFilled(entry)) { megaParty(keyOf(entry)); return; }
     setBubble('Je sticker zit in je stickerboek.<span class="ask"><button class="mini-btn" type="button" id="owl-next">Nog een puzzel!</button></span>', 'yay');
     $('owl-next').addEventListener('click', dealNew);
   }
 
+  // Is de bladzijde van deze sticker zojuist vol geworden? (alleen bij de 25e verschillende sticker)
+  function pageJustFilled(entry) {
+    const key = keyOf(entry);
+    return ownedCount(key) === STICKER_SETS[key].length && stickerCounts(key)[entry.s] === 1;
+  }
+
+  // ------------------------------------------------------------ groot feest: vuurwerk + confetti
+  let megaRun = null;
+  function megaParty(key) {
+    const level = pageLevel(key), size = pageSize(key);
+    const lines = [['GOED', ' ', 'GEDAAN'], ['EVI!']];
+    const rainbow = ['#ff6b8b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc', '#ff8fc8'];
+    let n = 0;
+    $('mega-title').innerHTML = lines.map(function (words, li) {
+      return '<span class="mega-line' + (li === 1 ? ' name' : '') + '">' + words.map(function (w) {
+        if (w === ' ') return '<span class="sp"></span>';
+        return w.split('').map(function (ch) {
+          const i = n++;
+          return '<span class="ch" style="--i: ' + i + '; color: ' + rainbow[i % rainbow.length] + '">' + ch + '</span>';
+        }).join('');
+      }).join('') + '</span>';
+    }).join('');
+    $('mega-sub').textContent = 'Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is helemaal vol! Alle ' + STICKER_SETS[key].length + ' stickers verzameld!';
+    $('mega-stickers').innerHTML = STICKER_SETS[key].map(function (s, i) { return '<span style="--i: ' + i + '">' + s + '</span>'; }).join('');
+    $('mega').hidden = false;
+    $('mega-close').focus({ preventScroll: true });
+    sounds.fanfare();
+    setBubble('Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is vol! Wat knap, Evi!', 'yay');
+    if (!reduceMotion()) startFireworks();
+  }
+
+  function closeMega() {
+    $('mega').hidden = true;
+    if (megaRun) megaRun.stop();
+    // Een volgende uitdaging voorstellen.
+    const levels = ['makkelijk', 'gemiddeld', 'moeilijk'];
+    const nextKey = PAGES.slice(1).find(function (k) { return ownedCount(k) < STICKER_SETS[k].length; });
+    let tip = 'Je hebt alle bladzijden vol. Je bent een echte puzzelkampioen!';
+    if (nextKey) {
+      const l = pageLevel(nextKey), sz = pageSize(nextKey);
+      tip = 'Klaar voor de volgende? Probeer eens ' + sz + '×' + sz + ' met ' + STARS[l] + '.';
+      if (levels.indexOf(l) < 0) tip = 'Klaar voor de volgende bladzijde?';
+    }
+    setBubble(tip + '<span class="ask"><button class="mini-btn" type="button" id="owl-next">Nog een puzzel!</button></span>', 'yay');
+    $('owl-next').addEventListener('click', dealNew);
+    $('book-after').hidden = false;
+  }
+
+  function startFireworks() {
+    if (megaRun) megaRun.stop();
+    const cv = $('mega-canvas');
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let W = 0, H = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const palettes = [['#ff4f9a', '#ffd43b'], ['#4dabf7', '#ffffff'], ['#69db7c', '#ffe066'], ['#b197fc', '#ff8fc8'], ['#ffa94d', '#ff6b8b'], ['#ffd43b', '#ffffff'], ['#5fe0d0', '#b197fc']];
+    const confettiColors = ['#ff4f9a', '#ffc22e', '#22b48f', '#3fa9f5', '#8f6cff', '#e2405a', '#ffffff'];
+    const rockets = [], sparks = [], paper = [];
+    const MAX_SPARKS = 2400, MAX_PAPER = 900;
+    let running = true, lastBoom = 0, launched = 0, nextLaunch = 0, finaleDone = false;
+    const t0 = performance.now();
+
+    function launch(x) {
+      const targetY = H * (0.12 + Math.random() * 0.3);
+      const vy = -Math.sqrt(2 * 0.12 * (H - targetY)) * (0.95 + Math.random() * 0.1);
+      rockets.push({ x: x == null ? W * (0.12 + Math.random() * 0.76) : x, y: H + 10, vx: (Math.random() - 0.5) * 1.2, vy: vy, pal: palettes[launched++ % palettes.length], heart: launched % 4 === 0 });
+    }
+    function explode(r, now) {
+      const count = Math.min(140, MAX_SPARKS - sparks.length);
+      const speed = 2.6 + Math.random() * 2.2;
+      for (let i = 0; i < count; i++) {
+        let vx, vy;
+        if (r.heart) {
+          const a = (i / count) * Math.PI * 2;
+          vx = 16 * Math.pow(Math.sin(a), 3) / 16 * speed * 1.15;
+          vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16 * speed * 1.15;
+        } else {
+          const a = Math.random() * Math.PI * 2, sp = speed * (0.35 + Math.random() * 0.75);
+          vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
+        }
+        sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: vx, vy: vy, life: 1, decay: 0.008 + Math.random() * 0.01, c: r.pal[i % 2], glitter: Math.random() < 0.25 });
+      }
+      if (now - lastBoom > 110) { sounds.boom(r.heart); lastBoom = now; }
+    }
+    function addPaper(k) {
+      for (let i = 0; i < k && paper.length < MAX_PAPER; i++) {
+        paper.push({ x: Math.random() * W, y: -20 - Math.random() * 60, vx: (Math.random() - 0.5) * 2, vy: 1.5 + Math.random() * 2.5, r: 5 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25, sway: Math.random() * 6, c: confettiColors[Math.floor(Math.random() * confettiColors.length)], round: Math.random() < 0.3 });
+      }
+    }
+    // Een eerste salvo meteen, en een dikke wolk confetti.
+    for (let i = 0; i < 3; i++) launch(W * (0.2 + i * 0.3));
+    addPaper(260);
+
+    function frame(now) {
+      if (!running) return;
+      const t = now - t0;
+      // Vuurpijlen: de eerste 8 seconden steeds nieuwe, met een finale.
+      if (t < 8000 && now >= nextLaunch) {
+        const k = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < k; i++) launch();
+        nextLaunch = now + 260 + Math.random() * 320;
+      }
+      if (!finaleDone && t > 6500) {
+        finaleDone = true;
+        for (let i = 0; i < 9; i++) launch(W * (0.08 + i * 0.105));
+      }
+      // Confetti blijft regenen tot het einde.
+      if (t < 9000) addPaper(t < 1500 ? 18 : 9);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // vuurpijlen
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx; r.y += r.vy; r.vy += 0.12;
+        ctx.fillStyle = 'rgba(255, 230, 170, 0.9)';
+        ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 180, 90, 0.35)';
+        ctx.beginPath(); ctx.arc(r.x - r.vx * 2, r.y - r.vy * 2, 1.8, 0, Math.PI * 2); ctx.fill();
+        if (r.vy >= -0.4) { explode(r, now); rockets.splice(i, 1); }
+      }
+      // vonken
+      ctx.lineCap = 'round';
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.px = p.x; p.py = p.y;
+        p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.045;
+        p.x += p.vx; p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        const a = p.glitter ? p.life * (0.4 + 0.6 * Math.abs(Math.sin(now / 40 + i))) : p.life;
+        ctx.globalAlpha = Math.max(0, a);
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(p.px - p.vx * 2.5, p.py - p.vy * 2.5); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      // confetti
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = paper.length - 1; i >= 0; i--) {
+        const q = paper[i];
+        q.vy = Math.min(q.vy + 0.03, 4.2);
+        q.x += q.vx + Math.sin(now / 400 + q.sway) * 0.6; q.y += q.vy; q.rot += q.vr;
+        if (q.y > H + 30) { paper.splice(i, 1); continue; }
+        ctx.globalAlpha = 1;
+        ctx.save();
+        ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+        ctx.fillStyle = q.c;
+        if (q.round) { ctx.beginPath(); ctx.arc(0, 0, q.r / 2, 0, Math.PI * 2); ctx.fill(); }
+        else ctx.fillRect(-q.r / 2, -q.r / 4 * Math.abs(Math.cos(q.rot * 2)) - 1, q.r, q.r / 2 * Math.abs(Math.cos(q.rot * 2)) + 2);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      cv.dataset.n = rockets.length + sparks.length + paper.length;
+      if (t > 9000 && !rockets.length && !sparks.length && !paper.length) { stop(); return; }
+      requestAnimationFrame(frame);
+    }
+    function stop() {
+      running = false;
+      window.removeEventListener('resize', resize);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      cv.dataset.n = 0;
+      if (megaRun && megaRun.stop === stop) megaRun = null;
+    }
+    megaRun = { stop: stop };
+    requestAnimationFrame(frame);
+  }
+
   (function setupBook() {
+    $('mega-close').addEventListener('click', closeMega);
+    $('pages').addEventListener('click', function (e) {
+      const chip = e.target.closest && e.target.closest('.full-chip');
+      if (chip) { e.stopPropagation(); megaParty(chip.dataset.key); }
+    });
     $('page-prev').addEventListener('click', function () { flipTo(bookPage - 1); });
     $('page-next').addEventListener('click', function () { flipTo(bookPage + 1); });
     $('book-next-puzzle').addEventListener('click', dealNew);
@@ -1845,6 +2129,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   });
 
   document.addEventListener('keydown', function (e) {
+    if (!$('mega').hidden) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closeMega(); } return; }
     if (!$('parent').hidden) { if (e.key === 'Escape') closeParent(); return; }
     if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!els.party.hidden) { if (e.key === 'Escape') closeParty(); return; }

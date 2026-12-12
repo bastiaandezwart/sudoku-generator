@@ -1,5 +1,7 @@
 # Sudoku en puzzelpret: instructies voor Claude
 
+Het project: statische webpagina's zonder build-stap. `index.html` (Sudokumaker: sudoku's 4×4, 6×6 en 9×9 in vier niveaus) en `kids.html` (Puzzelpret: sudoku met plaatjes voor Evi, 5 tot 8 jaar, met stickerboek en ouderscherm) gebruiken allebei de generator `sudoku.js`. Opdrachtgever: Bastiaan; schrijf in het Nederlands.
+
 Lees eerst `OVERDRACHT.md`: daarin staat hoe het project in elkaar zit, wat er besloten is en hoe je de online versies (artifacts) bijwerkt.
 
 ## Regiebord

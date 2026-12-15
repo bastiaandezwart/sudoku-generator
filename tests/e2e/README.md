@@ -12,6 +12,7 @@ Draaien vanuit de root van de repository, met een map voor screenshots:
     node tests/e2e/demo-check.js /tmp/shots     # demoknop in het ouderscherm, zonder stickers toe te voegen
     node tests/e2e/lock-check.js /tmp/shots     # ouderinstelling 'Fouten meteen laten zien': kiezen / altijd aan / altijd uit
     node tests/e2e/kerst-check.js /tmp/shots    # kerstthema: decembertip, sneeuw, kerstmuts, Jingle Bells-tekst bij winnen
+    node tests/e2e/kerststickers-check.js /tmp/shots # kerststickers: kerstbladzijde, 🎄-tabblad, opslag, feest bij volle bladzijde
 
 Elk script print zijn bevindingen en `errors []` als er geen paginafouten waren.
 Let op: een *element*-screenshot van `#book` laat in headless soms de getekende reservekaft zien

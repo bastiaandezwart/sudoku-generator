@@ -66,7 +66,8 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 - Thema `kerst`: 🎄 🎅 ⛄ 🔔 🎁 🦌. `applySeason()` zet dan `body.kerst`: sneeuwvlokken in `#snow` (vóór de inhoud, `pointer-events: none`, onder de feest-lagen; uit bij "minder beweging") en een kerstmuts (SVG `.owl .hat`) op het uiltje.
 - Bij kerst: winnen speelt `sounds.jingle()` (begin van Jingle Bells, publiek domein) en het uiltje zegt "Ho ho ho, opgelost!"; extra aanmoedigingen in `KERST_CHEERS`.
 - In december tipt het uiltje bij het openen de kerstplaatjes, met een knop "Ja, kerst!" (niet als je midden in een puzzel zit of al kerst speelt).
-- Er is (nog) geen kerststickerset: de stickers horen bij grootte en niveau, niet bij het thema. Een kerstbladzijde vraagt een aanpassing van het boek (bladzijden, tabbladen, feest).
+- **Kerststickers**: wie wint met het thema kerst krijgt een sticker uit `STICKER_SETS.kerst` (25, geen dubbele met andere sets), opgeslagen als `{s, level, size, set: 'kerst', t}`. `keyOf()` geeft dan `'kerst'`; dat is ook de laatste bladzijde in `PAGES`, met tabblad 🎄. `stickerLook()` geeft klassen en badge (❄, rood gestippeld), `pageWhat()` de naam in zinnen ("je kerstbladzijde"). Vanaf de kerstbladzijde gaan de sterren-tabbladen naar het deel waar je vandaan kwam (`kerstReturnSize`).
+- Test kerststickers: `node tests/e2e/kerststickers-check.js <map>`.
 - Test: `node tests/e2e/kerst-check.js <map>`.
 
 ### Bediening (zo besloten na testen)
@@ -85,7 +86,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes mogelijk), `P` goed na eerdere fout in hetzelfde vakje, `W` fout maar past volgens de regels, `B` fout en botst, `E` gegumd, `H` hulp, `R` opnieuw begonnen. "Zeker" betekent: een naked of hidden single op het bord zoals het kind het zag.
 
 ### Stickers
-- Zes sets van 25: `4-makkelijk`, `4-gemiddeld`, `4-moeilijk`, `6-makkelijk`, `6-gemiddeld`, `6-moeilijk`. Geen emoji komt dubbel voor.
+- Zes sets van 25: `4-makkelijk`, `4-gemiddeld`, `4-moeilijk`, `6-makkelijk`, `6-gemiddeld`, `6-moeilijk`, plus de set `kerst` (zie Kerstthema). Geen emoji komt dubbel voor.
 - **Niveau** = kleur en sterren (groen ★, blauw ★★, goud ★★★). **Grootte** = vorm: 4×4 rond, 6×6 vierkant met ronde hoeken.
 - Geen herhaling: een sticker komt pas dubbel als de hele set binnen is, en nooit twee keer dezelfde achter elkaar.
 - Stickers zonder niveau (uit de allereerste versie) worden bij het laden opgeruimd; dat wilde Bastiaan zo. Stickers die eerder met een 6×6-puzzel verdiend werden maar uit een 4×4-set kwamen, staan op de 4×4-bladzijden.
@@ -93,7 +94,7 @@ Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes moge
 - Vermijd emoji die vierkante plaatjes zijn (🎆 🎇 🌠). Hun schaduw op een leeg plekje wordt een blok.
 
 ### Boek en kaft
-- Zeven bladzijden: kaft, 4×4 ★ ★★ ★★★, 6×6 ★ ★★ ★★★. Er is een knop 4×4 | 6×6 en er zijn tabbladen per niveau; bladeren kan ook door te vegen.
+- Acht bladzijden: kaft, 4×4 ★ ★★ ★★★, 6×6 ★ ★★ ★★★, kerst. Er is een knop 4×4 | 6×6 en er zijn tabbladen per niveau; bladeren kan ook door te vegen.
 - De kaft is Evi's eigen plaatje (gemaakt met Gemini, met de titel "Het stickerboek van Evi" erin). De getekende SVG-kaft eronder verschijnt alleen als het plaatje niet laadt.
 
 ## Beslissingen en waarom

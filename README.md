@@ -18,7 +18,7 @@ Open `index.html` in je browser. Dat is alles.
 
 Open `kids.html` voor een versie voor kinderen van 5 tot 8 jaar:
 
-- Plaatjes in plaats van cijfers: dieren, fruit of sprookjes. Cijfers kan ook.
+- Plaatjes in plaats van cijfers: dieren, fruit, sprookjes of kerst. Cijfers kan ook. Bij kerst valt er sneeuw, draagt het uiltje een kerstmuts en klinkt Jingle Bells als je de puzzel oplost.
 - Alleen 4×4 en 6×6, met de moeilijkheid in sterren (★ tot ★★★).
 - Twee manieren om te spelen: tik eerst een leeg vakje en dan een plaatje, of kies eerst een plaatje en "stempel" het op de vakjes.
 - Een uiltje legt uit wat er mis is ("Er staat al een 🐱 in deze rij") en moedigt aan.
@@ -26,8 +26,9 @@ Open `kids.html` voor een versie voor kinderen van 5 tot 8 jaar:
 - Na het oplossen: confetti, 1 tot 3 hartjes (minder fouten en hulp = meer hartjes) en een sticker voor in het stickerboek.
 - Is een bladzijde vol (alle 25 stickers), dan volgt een groot feest: vuurwerk, een regen van confetti en "GOED GEDAAN EVI!". Met de knop **🏆 Vol!** op die bladzijde speel je het opnieuw af. In het ouderscherm staat een demoknop om het feest alvast te bekijken.
 - Elke grootte en elk niveau heeft een eigen set van 25 stickers. De kleur en de sterren tonen het niveau (groen ★, blauw ★★, goud ★★★), de vorm toont de grootte: 4×4-stickers zijn rond, 6×6-stickers vierkant met ronde hoeken. Je krijgt pas een sticker dubbel als je de hele set hebt.
+- Speel je met de **kerstplaatjes**, dan verdien je kerststickers (een eigen set van 25, rood gestippeld met een ❄). Die komen op de kerstbladzijde achter in het boek, met het tabblad 🎄.
 - De kaft is een eigen plaatje (`assets/kaft-evi.webp`, met `kaft-evi.jpg` als reserve). Laadt het niet, dan verschijnt een getekende kaft.
-- Het stickerboek is een boekje met een kaft en zes bladzijden: 4×4 en 6×6, elk met ★, ★★ en ★★★. Met het knopje 4×4 | 6×6 wissel je van deel. Je bladert met de pijltjes, de tabbladen of door te vegen. Op elk plekje zie je vaag de schaduw van de sticker die daar hoort. Na het oplossen tik je op **Plak in mijn boek!**: het boekje bladert naar de goede bladzijde en de sticker vliegt naar zijn plekje.
+- Het stickerboek is een boekje met een kaft en zeven bladzijden: 4×4 en 6×6, elk met ★, ★★ en ★★★, en een kerstbladzijde. Met het knopje 4×4 | 6×6 wissel je van deel. Je bladert met de pijltjes, de tabbladen of door te vegen. Op elk plekje zie je vaag de schaduw van de sticker die daar hoort. Na het oplossen tik je op **Plak in mijn boek!**: het boekje bladert naar de goede bladzijde en de sticker vliegt naar zijn plekje.
 - Geen timer. Het geluid en het meteen tonen van fouten kun je uitzetten. In het ouderscherm kun je "Fouten meteen laten zien" vastzetten op altijd aan of altijd uit; Evi ziet dan een knopje met een slotje.
 
 ### Voor ouders: weet ze het of gokt ze?

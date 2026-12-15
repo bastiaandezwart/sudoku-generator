@@ -322,6 +322,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .lvl-makkelijk { --lvl: var(--mint); --lvl-soft: var(--mint-soft); }
 .lvl-gemiddeld { --lvl: var(--sky); --lvl-soft: var(--sky-soft); }
 .lvl-moeilijk { --lvl: #e09a00; --lvl-soft: var(--sun-soft); }
+.lvl-kerst { --lvl: #d6334a; --lvl-soft: #ddf3e4; }
 .stickers { display: grid; gap: 10px; overflow-x: clip; padding-bottom: 6px; }
 .stickers h2 { margin: 0; font-size: 1.25rem; font-weight: 700; }
 .sticker {
@@ -339,6 +340,19 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 }
 .sticker.size-6 { border-radius: 28%; }
 .sticker.lvl-moeilijk { background: radial-gradient(circle at 30% 25%, #fff 0 18%, transparent 19%), var(--lvl-soft); }
+/* Kerststickers: rood randje, groen met sneeuwvlokjes. */
+.sticker.lvl-kerst {
+  border-style: dashed;
+  background:
+    radial-gradient(circle at 22% 28%, #fff 0 5%, transparent 6%),
+    radial-gradient(circle at 76% 22%, #fff 0 4%, transparent 5%),
+    radial-gradient(circle at 82% 70%, #fff 0 5%, transparent 6%),
+    var(--lvl-soft);
+}
+.sticker.lvl-kerst .badge { background: #1f8a4c; }
+.page.lvl-kerst { background: radial-gradient(circle, rgb(214 51 74 / 0.12) 1.4px, transparent 1.9px) 0 0 / 20px 20px, #fbfffc; }
+.page.lvl-kerst .page-head .lvl-stars { font-family: var(--emoji); }
+.book-tab.tab-kerst { font-family: var(--emoji); }
 .sticker .badge {
   position: absolute;
   bottom: -9px;
@@ -917,9 +931,11 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     '6-makkelijk': ['🍰', '🍬', '🍫', '🥨', '🧇', '🥞', '🍒', '🍇', '🍌', '🍑', '🥝', '🍍', '🍋', '🍐', '🥥', '🌽', '🥐', '🍿', '🍯', '🧀', '🍕', '🍔', '🌮', '🥧', '🍡'],
     '6-gemiddeld': ['🐋', '🦈', '🦀', '🐡', '🦑', '🦞', '🐚', '🐊', '🐘', '🦛', '🦘', '🐒', '🦙', '🐄', '🐖', '🐑', '🐓', '🦉', '🦢', '🐇', '🐻', '🦌', '🐎', '🦥', '🦨'],
     '6-moeilijk':  ['🌍', '🌙', '⭐', '💫', '🎁', '🎂', '🎉', '🏅', '🎯', '🎪', '🎻', '🎺', '🥁', '🎸', '🎹', '🚂', '🚁', '⛵', '🛷', '🧜', '🧞', '🧙', '🧝', '🦸', '💍'],
+    // Kerststickers verdien je met de kerstplaatjes, op elke grootte en elk niveau.
+    kerst:         ['🎄', '🎅', '🤶', '⛄', '☃️', '⛷️', '🔔', '🕯️', '❄️', '🧦', '🧣', '🧤', '👼', '🌲', '🏔️', '🍊', '🥛', '🎿', '⛸️', '🌨️', '🥶', '🏂', '🐻‍❄️', '☕', '🎶'],
   };
   const LEVELS3 = ['makkelijk', 'gemiddeld', 'moeilijk'];
-  function keyOf(x) { return x.size + '-' + x.level; }
+  function keyOf(x) { return x.set === 'kerst' ? 'kerst' : x.size + '-' + x.level; }
   const LEVEL_NAMES = { makkelijk: 'Makkelijk', gemiddeld: 'Gemiddeld', moeilijk: 'Moeilijk' };
   const LEVEL_ADJ = { makkelijk: 'makkelijke', gemiddeld: 'gemiddelde', moeilijk: 'moeilijke' };
   const CHEERS = ['Goed zo!', 'Super!', 'Knap hoor!', 'Wauw!', 'Ga zo door!', 'Top!', 'Heel goed!', 'Jij kan dit!'];
@@ -949,6 +965,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     if (!Array.isArray(list)) return [];
     return list.slice(-1000).map(function (x) {
       if (!x || typeof x.s !== 'string' || LEVELS3.indexOf(x.level) < 0) return null; // oude stickers zonder niveau worden opgeruimd
+      if (x.set === 'kerst') return STICKER_SETS.kerst.indexOf(x.s) < 0 ? null : { s: x.s, level: x.level, size: x.size === 6 ? 6 : 4, set: 'kerst', t: x.t };
       let size = x.size === 6 ? 6 : 4;
       if (STICKER_SETS[size + '-' + x.level].indexOf(x.s) < 0) size = size === 6 ? 4 : 6;
       if (STICKER_SETS[size + '-' + x.level].indexOf(x.s) < 0) return null;
@@ -1183,7 +1200,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
           render();
           dealAnimation();
           sounds.shuffle();
-          if (key === 'kerst') { sounds.jingle(); setBubble('Ho ho ho! Nu spelen we met kerstplaatjes! ' + t.symbols.slice(0, game.size).join(' '), 'yay', true); }
+          if (key === 'kerst') { sounds.jingle(); setBubble('Ho ho ho! Nu spelen we met kerstplaatjes! ' + t.symbols.slice(0, game.size).join(' ') + '<br>Zo verdien je kerststickers.', 'yay', true); }
           else setBubble(t.digits ? 'Nu spelen we met cijfers!' : 'Nu spelen we met ' + t.label.toLowerCase() + '! ' + t.symbols.slice(0, game.size).join(' '), '', true);
         }
         persist();
@@ -1541,22 +1558,25 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     const hearts = slips === 0 ? 3 : slips <= 3 ? 2 : 1;
     const level = LEVELS3.indexOf(game.level) >= 0 ? game.level : 'makkelijk';
     const size = game.size === 6 ? 6 : 4;
-    const pick = pickSticker(size + '-' + level);
+    const xmas = settings.theme === 'kerst'; // met kerstplaatjes verdien je een kerststicker
+    const pick = pickSticker(xmas ? 'kerst' : size + '-' + level);
     const entry = { s: pick.s, level: level, size: size, t: Date.now() };
+    if (xmas) entry.set = 'kerst';
+    const look = stickerLook(entry);
     stickers.push(entry);
     pendingSticker = entry; // zit pas echt in het boek als hij geplakt is
     render();
     renderBook();
     persist();
     if (settings.theme === 'kerst') sounds.jingle(); else sounds.win();
-    setBubble((theme().winText || 'Hoera, opgelost!') + ' Je verdiende een ' + STARS[level] + '-sticker.', 'yay');
+    setBubble((theme().winText || 'Hoera, opgelost!') + ' Je verdiende een ' + (xmas ? 'kerststicker' : STARS[level] + '-sticker') + '.', 'yay');
     els.partyStars.innerHTML = [1, 2, 3].map(function (k) { return '<span class="' + (k <= hearts ? '' : 'off') + '">♥</span>'; }).join('');
     els.partyStars.setAttribute('aria-label', hearts + ' van de 3 hartjes');
-    els.partySticker.className = 'party-sticker sticker lvl-' + level + ' size-' + size;
-    els.partySticker.innerHTML = pick.s + '<span class="badge">' + STARS[level] + '</span>';
-    els.partySticker.setAttribute('aria-label', pick.s + ', sticker voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel');
+    els.partySticker.className = 'party-sticker sticker ' + look.cls;
+    els.partySticker.innerHTML = pick.s + '<span class="badge">' + look.badge + '</span>';
+    els.partySticker.setAttribute('aria-label', pick.s + ', ' + (xmas ? 'kerststicker' : 'sticker') + ' voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel');
     $('party-sticker-text').innerHTML = (pick.isNew ? '<span class="party-new">Nieuw!</span> ' : '') +
-      'Een ' + STARS[level] + '-sticker voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel:';
+      (xmas ? 'Een kerststicker' : 'Een ' + STARS[level] + '-sticker') + ' voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel:';
     els.party.hidden = false;
     $('stick').focus();
     confetti();
@@ -1577,9 +1597,15 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   }
 
   // ------------------------------------------------------------ stickerboek
-  const PAGES = ['kaft', '4-makkelijk', '4-gemiddeld', '4-moeilijk', '6-makkelijk', '6-gemiddeld', '6-moeilijk'];
-  const pageLevel = function (key) { return key.slice(2); };
-  const pageSize = function (key) { return Number(key[0]); };
+  const PAGES = ['kaft', '4-makkelijk', '4-gemiddeld', '4-moeilijk', '6-makkelijk', '6-gemiddeld', '6-moeilijk', 'kerst'];
+  const pageLevel = function (key) { return key === 'kerst' ? 'kerst' : key.slice(2); };
+  const pageSize = function (key) { return key === 'kerst' ? 0 : Number(key[0]); };
+  // Hoe een bladzijde heet in zinnen: "je 4×4 ★-bladzijde" of "je kerstbladzijde".
+  function pageWhat(key) { return key === 'kerst' ? 'kerstbladzijde' : pageSize(key) + '×' + pageSize(key) + ' ' + STARS[pageLevel(key)] + '-bladzijde'; }
+  // Klassen en badge van een sticker (kerststickers hebben hun eigen uiterlijk).
+  function stickerLook(x) {
+    return x.set === 'kerst' ? { cls: 'lvl-kerst size-4', badge: '❄' } : { cls: 'lvl-' + x.level + ' size-' + x.size, badge: STARS[x.level] };
+  }
   let bookPage = 0;
   let bookSize = settings.size === 6 ? 6 : 4; // welk deel de tabbladen tonen als de kaft open ligt
   let pendingSticker = null;
@@ -1595,9 +1621,9 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   }
   function tilt(k) { return ((k * 37) % 11) - 5; }
   function stickerHtml(key, s, count, r) {
-    const level = pageLevel(key);
-    return '<span class="sticker lvl-' + level + ' size-' + pageSize(key) + '" style="--r: ' + r + 'deg">' + s +
-      '<span class="badge">' + STARS[level] + '</span>' +
+    const look = key === 'kerst' ? stickerLook({ set: 'kerst' }) : stickerLook({ level: pageLevel(key), size: pageSize(key) });
+    return '<span class="sticker ' + look.cls + '" style="--r: ' + r + 'deg">' + s +
+      '<span class="badge">' + look.badge + '</span>' +
       (count > 1 ? '<span class="count">×' + count + '</span>' : '') + '</span>';
   }
 
@@ -1605,16 +1631,18 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     $('book-tabs').innerHTML = '<button type="button" class="book-tab tab-cover" data-level="kaft">Kaft</button>' +
       LEVELS3.map(function (l) {
         return '<button type="button" class="book-tab lvl-' + l + '" data-level="' + l + '" aria-label="Bladzijde ' + LEVEL_NAMES[l] + '"><span class="lvl-stars">' + STARS[l] + '</span></button>';
-      }).join('');
+      }).join('') +
+      '<button type="button" class="book-tab lvl-kerst tab-kerst" data-level="kerst" aria-label="Kerstbladzijde">🎄</button>';
     $('book-tabs').querySelectorAll('.book-tab').forEach(function (b) {
       b.addEventListener('click', function () {
-        flipTo(b.dataset.level === 'kaft' ? 0 : PAGES.indexOf(bookSize + '-' + b.dataset.level));
+        const l = b.dataset.level;
+        flipTo(l === 'kaft' ? 0 : l === 'kerst' ? PAGES.indexOf('kerst') : PAGES.indexOf(bookSize + '-' + l));
       });
     });
     $('book-sizes').querySelectorAll('button').forEach(function (b) {
       b.addEventListener('click', function () {
         const size = Number(b.dataset.size);
-        const level = bookPage === 0 ? 'makkelijk' : pageLevel(PAGES[bookPage]);
+        const level = bookPage === 0 || PAGES[bookPage] === 'kerst' ? 'makkelijk' : pageLevel(PAGES[bookPage]);
         bookSize = size;
         if (bookPage !== 0 && pageSize(PAGES[bookPage]) === size) { applyPages(); return; }
         flipTo(PAGES.indexOf(size + '-' + level));
@@ -1718,7 +1746,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       '<img src="assets/kaft-evi.jpg" alt="" width="1000" height="1241" decoding="async" onerror="this.parentNode.remove()"></picture>' +
       '<div class="cover-panel">' +
       (recent.length ? '<span class="cover-recent" aria-hidden="true">' + recent.map(function (x) {
-        return '<span class="sticker lvl-' + x.level + ' size-' + x.size + '">' + x.s + '</span>';
+        return '<span class="sticker ' + stickerLook(x).cls + '">' + x.s + '</span>';
       }).join('') + '</span>' : '') +
       '<span class="cover-text"><span class="cover-count">' + (placed.length ? placed.length + (placed.length === 1 ? ' sticker' : ' stickers') + ' verzameld' : 'Nog leeg. Los een puzzel op!') + '</span>' +
       '<span class="cover-hint">Tik om te openen ›</span></span></div></div>';
@@ -1726,8 +1754,9 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       const level = pageLevel(key), size = pageSize(key);
       const pool = STICKER_SETS[key];
       const c = stickerCounts(key);
-      html += '<div class="page lvl-' + level + ' size-' + size + '" data-page="' + (idx + 1) + '">' +
-        '<p class="page-head"><span class="size-chip">' + size + '×' + size + '</span><span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level] +
+      html += '<div class="page lvl-' + level + (size ? ' size-' + size : '') + '" data-page="' + (idx + 1) + '">' +
+        '<p class="page-head">' + (key === 'kerst' ? '<span class="lvl-stars" aria-hidden="true">🎄</span> Kerst'
+          : '<span class="size-chip">' + size + '×' + size + '</span><span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level]) +
         '<span class="tally">' + ownedCount(key) + ' van de ' + pool.length + '</span>' +
         (ownedCount(key) === pool.length ? '<button class="full-chip" type="button" data-key="' + key + '" aria-label="Bladzijde vol! Feest nog eens afspelen">🏆 Vol!</button>' : '') +
         '</p><div class="slots">';
@@ -1752,24 +1781,29 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       p.inert = i !== bookPage;
     });
     const key = PAGES[bookPage];
-    if (bookPage !== 0) bookSize = pageSize(key);
+    if (bookPage !== 0 && key !== 'kerst') bookSize = pageSize(key);
+    if (key === 'kerst' && kerstReturnSize) bookSize = kerstReturnSize;
     const curLevel = bookPage === 0 ? 'kaft' : pageLevel(key);
     $('book-tabs').querySelectorAll('.book-tab').forEach(function (b) {
       b.setAttribute('aria-current', b.dataset.level === curLevel ? 'true' : 'false');
     });
     $('book-sizes').querySelectorAll('button').forEach(function (b) {
-      b.setAttribute('aria-pressed', Number(b.dataset.size) === bookSize ? 'true' : 'false');
+      b.setAttribute('aria-pressed', key !== 'kerst' && Number(b.dataset.size) === bookSize ? 'true' : 'false');
     });
     $('page-prev').disabled = bookPage === 0;
     $('page-next').disabled = bookPage === PAGES.length - 1;
     $('page-label').textContent = bookPage === 0 ? 'Kaft'
+      : key === 'kerst' ? 'Kerst · ' + ownedCount(key) + ' van de ' + STICKER_SETS[key].length
       : pageSize(key) + '×' + pageSize(key) + ' · ' + LEVEL_NAMES[pageLevel(key)] + ' · ' + ownedCount(key) + ' van de ' + STICKER_SETS[key].length;
   }
 
   let flipping = null;
+  let kerstReturnSize = 0;
   function flipTo(target) {
     target = Math.max(0, Math.min(PAGES.length - 1, target));
     if (target === bookPage) return Promise.resolve();
+    // Naar de kerstbladzijde: onthoud het deel (4×4 of 6×6) waar je vandaan kwam, voor de sterren-tabbladen.
+    if (PAGES[target] === 'kerst' && PAGES[bookPage] !== 'kerst') kerstReturnSize = bookPage === 0 ? bookSize : pageSize(PAGES[bookPage]);
     if (reduceMotion()) { bookPage = target; applyPages(); return Promise.resolve(); }
     const dir = target > bookPage ? 1 : -1;
     let steps = Math.abs(target - bookPage);
@@ -1830,8 +1864,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     // De sticker hangt in het document (niet vast op het scherm), zodat hij meeschuift.
     const size = from.width;
     const flyer = document.createElement('span');
-    flyer.className = 'sticker flyer lvl-' + entry.level + ' size-' + entry.size;
-    flyer.innerHTML = entry.s + '<span class="badge">' + STARS[entry.level] + '</span>';
+    flyer.className = 'sticker flyer ' + stickerLook(entry).cls;
+    flyer.innerHTML = entry.s + '<span class="badge">' + stickerLook(entry).badge + '</span>';
     flyer.style.width = size + 'px';
     flyer.style.height = size + 'px';
     flyer.style.fontSize = (size * 0.48) + 'px';
@@ -1905,10 +1939,9 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       if (pageJustFilled(entry)) { wait(reduceMotion() ? 0 : 900).then(function () { megaParty(keyOf(entry)); }); return; }
       const key = keyOf(entry);
       const left = STICKER_SETS[key].length - ownedCount(key);
-      const what = entry.size + '×' + entry.size + ' ' + STARS[entry.level];
       const msg = 'Geplakt! ' + (left
-        ? 'Nog ' + left + ' stickers te verzamelen op je ' + what + '-bladzijde.'
-        : 'Je ' + what + '-bladzijde is helemaal vol!');
+        ? 'Nog ' + left + ' stickers te verzamelen op je ' + pageWhat(key) + '.'
+        : 'Je ' + pageWhat(key) + ' is helemaal vol!');
       $('book-after-text').textContent = msg;
       $('book-after').hidden = false;
       setBubble(msg, 'yay');
@@ -1948,7 +1981,6 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   // demo = true: voorbeeld vanuit het ouderscherm (geen sticker, geen uiltje-tekst, niets opgeslagen)
   function megaParty(key, demo) {
     megaDemo = !!demo;
-    const level = pageLevel(key), size = pageSize(key);
     const lines = [['GOED', ' ', 'GEDAAN'], ['EVI!']];
     const rainbow = ['#ff6b8b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc', '#ff8fc8'];
     let n = 0;
@@ -1962,13 +1994,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       }).join('') + '</span>';
     }).join('');
     $('mega-sub').textContent = demo
-      ? 'Zo ziet het eruit als een bladzijde helemaal vol is! Verzamel alle ' + STICKER_SETS[key].length + ' stickers van de ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde.'
-      : 'Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is helemaal vol! Alle ' + STICKER_SETS[key].length + ' stickers verzameld!';
+      ? 'Zo ziet het eruit als een bladzijde helemaal vol is! Verzamel alle ' + STICKER_SETS[key].length + ' stickers van de ' + pageWhat(key) + '.'
+      : 'Je ' + pageWhat(key) + ' is helemaal vol! Alle ' + STICKER_SETS[key].length + ' stickers verzameld!';
     $('mega-stickers').innerHTML = STICKER_SETS[key].map(function (s, i) { return '<span style="--i: ' + i + '">' + s + '</span>'; }).join('');
     $('mega').hidden = false;
     $('mega-close').focus({ preventScroll: true });
     sounds.fanfare();
-    if (!demo) setBubble('Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is vol! Wat knap, Evi!', 'yay');
+    if (!demo) setBubble('Je ' + pageWhat(key) + ' is vol! Wat knap, Evi!', 'yay');
     if (!reduceMotion()) startFireworks();
   }
 
@@ -1980,7 +2012,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     const levels = ['makkelijk', 'gemiddeld', 'moeilijk'];
     const nextKey = PAGES.slice(1).find(function (k) { return ownedCount(k) < STICKER_SETS[k].length; });
     let tip = 'Je hebt alle bladzijden vol. Je bent een echte puzzelkampioen!';
-    if (nextKey) {
+    if (nextKey === 'kerst') tip = 'Klaar voor de volgende? Speel eens met de kerstplaatjes, dan verdien je kerststickers.';
+    else if (nextKey) {
       const l = pageLevel(nextKey), sz = pageSize(nextKey);
       tip = 'Klaar voor de volgende? Probeer eens ' + sz + '×' + sz + ' met ' + STARS[l] + '.';
       if (levels.indexOf(l) < 0) tip = 'Klaar voor de volgende bladzijde?';
@@ -2415,6 +2448,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       '<p class="parent-sub" style="margin: -4px 0 10px !important">Als Evi alle 25 stickers van een bladzijde heeft, krijgt ze een groot feest met vuurwerk en confetti. Hier kun je het alvast bekijken of aan haar laten zien. Er komen geen stickers bij en er wordt niets gemeten.</p>' +
       '<div class="demo-row"><label for="demo-page">Bladzijde</label><select id="demo-page">' +
       PAGES.slice(1).map(function (k) {
+        if (k === 'kerst') return '<option value="kerst">Kerst 🎄</option>';
         return '<option value="' + k + '"' + (k === settings.size + '-' + settings.level ? ' selected' : '') + '>' + pageSize(k) + '×' + pageSize(k) + ' ' + STARS[pageLevel(k)] + ' ' + LEVEL_NAMES[pageLevel(k)] + '</option>';
       }).join('') + '</select><button class="mini-btn" type="button" id="demo-play">🎆 Speel het feest af</button></div></section>';
     html += '<details class="how"><summary>Hoe wordt dit gemeten?</summary><div>' +

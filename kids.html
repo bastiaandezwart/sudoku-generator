@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puzzelpret</title>
+<meta name="claude:search" content="Kindersudoku met plaatjes in plaats van cijfers, 4x4 en 6x6 in drie niveaus. Een uiltje helpt, opgeloste puzzels leveren stickers op voor een bladerbaar stickerboek. Thema's met dieren, fruit, sprookjes, kerst en cijfers, met sneeuw en een kerstmuts in het kerstthema.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -315,6 +316,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .toggle { border: 0; border-radius: 999px; padding: 6px 14px; background: rgb(255 255 255 / 0.7); font-size: 0.9rem; font-weight: 500; color: var(--muted); }
 .toggle[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .toggle .ico { font-family: var(--emoji); }
+.toggle.locked { background: rgb(255 255 255 / 0.45); color: var(--muted); box-shadow: none; border: 2px dashed rgb(143 108 255 / 0.35); }
 
 /* --- stickerboek --- */
 .lvl-makkelijk { --lvl: var(--mint); --lvl-soft: var(--mint-soft); }
@@ -738,6 +740,15 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .how { font-size: 0.9rem; color: var(--ink); }
 .how summary { cursor: pointer; font-weight: 600; }
 .how div { display: grid; gap: 8px; margin-top: 8px; }
+.settings-box { border: 2px solid var(--lilac-soft); border-radius: 16px; padding: 14px 16px; }
+.lock-group { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.lock-group legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; padding: 0; }
+.lock-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--bg); cursor: pointer; border: 2px solid transparent; }
+.lock-opt:has(input:checked) { border-color: var(--lilac); background: var(--lilac-soft); }
+.lock-opt input { margin-top: 4px; accent-color: var(--lilac); width: 18px; height: 18px; flex: none; }
+.lock-opt span { display: grid; gap: 2px; }
+.lock-opt small { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+.saved { margin: 8px 0 0 !important; font-size: 0.85rem; font-weight: 600; color: #137a5c; min-height: 1.2em; }
 .demo { background: var(--lilac-soft); border-radius: 16px; padding: 14px 16px; }
 .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .demo-row label { font-weight: 600; font-size: 0.9rem; }
@@ -924,7 +935,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
   // ------------------------------------------------------------ opslag
   const saved = (function () { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {}; } catch (e) { return {}; } })();
-  const settings = Object.assign({ theme: 'dieren', size: 4, level: 'makkelijk', sound: true, showMistakes: true }, saved.settings || {});
+  const settings = Object.assign({ theme: 'dieren', size: 4, level: 'makkelijk', sound: true, showMistakes: true, mistakesLock: 'kind' }, saved.settings || {});
+  // Ouderinstelling: 'kind' = Evi mag kiezen, 'aan' = altijd aan, 'uit' = altijd uit.
+  if (['kind', 'aan', 'uit'].indexOf(settings.mistakesLock) < 0) settings.mistakesLock = 'kind';
+  if (settings.mistakesLock !== 'kind') settings.showMistakes = settings.mistakesLock === 'aan';
   if (!THEMES[settings.theme]) settings.theme = 'dieren';
   if (settings.size !== 4 && settings.size !== 6) settings.size = 4;
   if (['makkelijk', 'gemiddeld', 'moeilijk'].indexOf(settings.level) < 0) settings.level = 'makkelijk';
@@ -1183,7 +1197,22 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     document.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.level === settings.level); });
     els.sound.setAttribute('aria-pressed', settings.sound);
     els.sound.querySelector('.ico').textContent = settings.sound ? '🔊' : '🔇';
-    els.mistakes.setAttribute('aria-pressed', settings.showMistakes);
+    const locked = settings.mistakesLock !== 'kind';
+    els.mistakes.classList.toggle('locked', locked);
+    els.mistakes.setAttribute('aria-pressed', locked ? 'false' : String(settings.showMistakes));
+    els.mistakes.innerHTML = locked
+      ? '<span class="ico" aria-hidden="true">🔒</span> ' + (settings.showMistakes ? 'Fouten worden meteen getoond' : 'Fouten pas aan het eind')
+      : '<span class="ico" aria-hidden="true">👀</span> Fouten meteen laten zien';
+  }
+
+  // Zet "fouten meteen laten zien" aan of uit en werk het bord bij.
+  function applyShowMistakes(on) {
+    if (settings.showMistakes === on) return;
+    settings.showMistakes = on;
+    if (rec) { rec.fb = 2; saveLog(); } // gemengd
+    if (!game) return;
+    if (!on) wrong = new Set();
+    else values.forEach(function (v, i) { if (v && v !== game.solution[i]) wrong.add(i); });
   }
   // Een grootte of moeilijkheid kiezen maakt meteen een nieuwe puzzel.
   document.querySelectorAll('[data-size]').forEach(function (b) {
@@ -2185,10 +2214,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   els.reset.addEventListener('click', reset);
   els.sound.addEventListener('click', function () { settings.sound = !settings.sound; syncChoices(); persist(); if (settings.sound) sounds.pop(); });
   els.mistakes.addEventListener('click', function () {
-    settings.showMistakes = !settings.showMistakes;
-    if (rec) { rec.fb = 2; saveLog(); } // gemengd
-    if (!settings.showMistakes) wrong = new Set();
-    else values.forEach(function (v, i) { if (v && v !== game.solution[i]) wrong.add(i); });
+    if (settings.mistakesLock !== 'kind') {
+      setBubble('Papa of mama heeft dit vastgezet. ' + (settings.showMistakes
+        ? 'Ik laat het meteen zien als iets niet past.'
+        : 'Ik zeg pas iets als de puzzel vol is. Denk dus goed na!'));
+      return;
+    }
+    applyShowMistakes(!settings.showMistakes);
     setBubble(settings.showMistakes ? 'Ik laat het meteen zien als iets niet past.' : 'Ik zeg pas iets als de puzzel vol is. Spannend!');
     syncChoices(); render(); persist();
   });
@@ -2317,7 +2349,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     // Tips
     const tips = [];
     if (placed >= 8 && vClass !== 'good') {
-      if (settings.showMistakes) tips.push('Zet <b>"Fouten meteen laten zien"</b> uit (onder de puzzel). Nu ziet ze direct of iets fout is en kan ze blijven proberen tot het goed is. Zonder die hulp moet ze eerst nadenken.');
+      if (settings.mistakesLock !== 'uit') tips.push('Zet hieronder bij <b>Instellingen</b> "Fouten meteen laten zien" op <b>Altijd uit</b>. Nu ziet ze direct of iets fout is en kan ze blijven proberen tot het goed is. Zonder die hulp moet ze eerst nadenken.');
       tips.push('Puzzel een keer samen. Wijs een leeg vakje aan en vraag: "Welke plaatjes staan al in deze rij? En in deze kolom? En in dit vak? Welke blijft er over?"');
       tips.push('Vraag na een zet: "Hoe wist je dat?" Als ze het kan uitleggen, wist ze het. Als ze schouderophalend "zomaar" zegt, was het gokken.');
       tips.push('Leer haar zoeken naar het vakje waar maar één plaatje kan, in plaats van zomaar ergens te beginnen.');
@@ -2369,6 +2401,16 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
             }).join('') + '</div></div>';
         }).join('') + '</div></section>';
     }
+    const lockOpts = [
+      ['kind', 'Evi mag kiezen', 'Evi zet de knop onder de puzzel zelf aan of uit.'],
+      ['aan', 'Altijd aan', 'Een fout wordt meteen rood en het uiltje legt uit wat er niet klopt. Fijn om te leren, maar ze kan ook blijven proberen tot het goed is.'],
+      ['uit', 'Altijd uit', 'Fouten ziet ze pas als de puzzel vol is. Zo moet ze eerst nadenken voordat ze iets neerlegt. Een aanrader als ze veel gokt.'],
+    ];
+    html += '<section class="settings-box"><h3>Instellingen</h3><fieldset class="lock-group"><legend>Fouten meteen laten zien</legend>' +
+      lockOpts.map(function (o) {
+        return '<label class="lock-opt" for="lock-' + o[0] + '"><input type="radio" name="mistakes-lock" id="lock-' + o[0] + '" value="' + o[0] + '"' + (settings.mistakesLock === o[0] ? ' checked' : '') + '>' +
+          '<span><b>' + o[1] + '</b><small>' + o[2] + '</small></span></label>';
+      }).join('') + '</fieldset><p class="saved" id="lock-saved" role="status"></p></section>';
     html += '<section class="demo"><h3>Het feest bekijken</h3>' +
       '<p class="parent-sub" style="margin: -4px 0 10px !important">Als Evi alle 25 stickers van een bladzijde heeft, krijgt ze een groot feest met vuurwerk en confetti. Hier kun je het alvast bekijken of aan haar laten zien. Er komen geen stickers bij en er wordt niets gemeten.</p>' +
       '<div class="demo-row"><label for="demo-page">Bladzijde</label><select id="demo-page">' +
@@ -2385,6 +2427,21 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     if (all.length) html += '<button class="danger-link" type="button" id="log-clear">Alle gegevens wissen</button>';
 
     $('parent-body').innerHTML = html;
+    document.querySelectorAll('input[name="mistakes-lock"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        settings.mistakesLock = r.value;
+        if (r.value !== 'kind') applyShowMistakes(r.value === 'aan');
+        syncChoices();
+        if (game) render();
+        persist();
+        const msg = r.value === 'kind' ? 'Opgeslagen. Evi kan het nu zelf kiezen.'
+          : r.value === 'aan' ? 'Opgeslagen. Fouten worden altijd meteen getoond.'
+          : 'Opgeslagen. Fouten worden pas getoond als de puzzel vol is.';
+        renderParent();
+        $('lock-saved').textContent = msg;
+        $('lock-' + r.value).focus();
+      });
+    });
     $('demo-play').addEventListener('click', function () {
       const key = $('demo-page').value;
       closeParent();

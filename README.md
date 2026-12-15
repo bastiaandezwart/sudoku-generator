@@ -14,6 +14,33 @@ Open `index.html` in je browser. Dat is alles.
 - Elke puzzel heeft een code, bijvoorbeeld `9-expert-482113`. Met dezelfde code krijgt iedereen precies dezelfde puzzel. De code staat ook in de adresbalk (`index.html#9-expert-482113`).
 - Afdrukken kan met `Ctrl+P`. Dan wordt alleen het rooster afgedrukt.
 
+## Puzzelpret: de kinderversie
+
+Open `kids.html` voor een versie voor kinderen van 5 tot 8 jaar:
+
+- Plaatjes in plaats van cijfers: dieren, fruit, sprookjes of (van 1 december tot en met 6 januari) kerst. Cijfers kan ook. Bij kerst valt er sneeuw, draagt het uiltje een kerstmuts en klinkt Jingle Bells als je de puzzel oplost.
+- Alleen 4×4 en 6×6, met de moeilijkheid in sterren (★ tot ★★★).
+- Twee manieren om te spelen: tik eerst een leeg vakje en dan een plaatje, of kies eerst een plaatje en "stempel" het op de vakjes.
+- Een uiltje legt uit wat er mis is ("Er staat al een 🐱 in deze rij") en moedigt aan.
+- **Help mij** legt een goed plaatje neer, het liefst op een plek waar maar één plaatje past.
+- Na het oplossen: confetti, 1 tot 3 hartjes (minder fouten en hulp = meer hartjes) en een sticker voor in het stickerboek.
+- Is een bladzijde vol (alle 25 stickers), dan volgt een groot feest: vuurwerk, een regen van confetti en "GOED GEDAAN EVI!". Met de knop **🏆 Vol!** op die bladzijde speel je het opnieuw af. In het ouderscherm staat een demoknop om het feest alvast te bekijken.
+- Elke grootte en elk niveau heeft een eigen set van 25 stickers. De kleur en de sterren tonen het niveau (groen ★, blauw ★★, goud ★★★), de vorm toont de grootte: 4×4-stickers zijn rond, 6×6-stickers vierkant met ronde hoeken. Je krijgt pas een sticker dubbel als je de hele set hebt.
+- Speel je met de **kerstplaatjes**, dan verdien je kerststickers (een eigen set van 25, rood gestippeld met een ❄). Die komen op de kerstbladzijde achter in het boek, met het tabblad 🎄.
+- De kaft is een eigen plaatje (`assets/kaft-evi.webp`, met `kaft-evi.jpg` als reserve). Laadt het niet, dan verschijnt een getekende kaft.
+- Het stickerboek is een boekje met een kaft en zeven bladzijden: 4×4 en 6×6, elk met ★, ★★ en ★★★, en een kerstbladzijde. Met het knopje 4×4 | 6×6 wissel je van deel. Je bladert met de pijltjes, de tabbladen of door te vegen. Op elk plekje zie je vaag de schaduw van de sticker die daar hoort. Na het oplossen tik je op **Plak in mijn boek!**: het boekje bladert naar de goede bladzijde en de sticker vliegt naar zijn plekje.
+- Geen timer. Het geluid en het meteen tonen van fouten kun je uitzetten. In het ouderscherm kun je "Fouten meteen laten zien" vastzetten op altijd aan of altijd uit; Evi ziet dan een knopje met een slotje.
+
+### Voor ouders: weet ze het of gokt ze?
+
+Onderaan Puzzelpret staat **"Voor ouders: hoe gaat het?"**. Je komt erin met een rekensommetje, zodat een kind er niet zomaar in komt. Elke zet wordt ingedeeld op basis van het bord zoals het kind het op dat moment zag:
+
+- **Wist het**: in één keer goed, op een plek waar maar één plaatje kon.
+- **Gegokt**: goed, maar er waren nog meer plaatjes mogelijk. **Geprobeerd**: goed, maar pas na een fout in hetzelfde vakje.
+- **Fout, botst**: het plaatje stond al in de rij, kolom of het vak. **Fout, past wel**: het mocht volgens de regels, maar was niet goed.
+
+Het scherm geeft een conclusie over de laatste 10 puzzels, de verdeling van alle zetten, het verloop per puzzel, opvallende dingen (zoals snel opnieuw proberen na een fout, of korter nadenken bij foute zetten) en tips. Per puzzel zie je elke zet als een gekleurd bolletje. De gegevens staan alleen in de browser van het apparaat (`localStorage`, sleutel `puzzelpret:log`).
+
 ## Roosters
 
 | Grootte | Blokken | Cijfers |

@@ -10,6 +10,7 @@ Draaien vanuit de root van de repository, met een map voor screenshots:
     node tests/e2e/follow-check.js /tmp/shots   # camera volgt de sticker tijdens het plakken
     node tests/e2e/fullpage-check.js /tmp/shots # bladzijde vol: vuurwerk, Vol-knop, geen feest bij dubbele sticker
     node tests/e2e/demo-check.js /tmp/shots     # demoknop in het ouderscherm, zonder stickers toe te voegen
+    node tests/e2e/lock-check.js /tmp/shots     # ouderinstelling 'Fouten meteen laten zien': kiezen / altijd aan / altijd uit
 
 Elk script print zijn bevindingen en `errors []` als er geen paginafouten waren.
 Let op: een *element*-screenshot van `#book` laat in headless soms de getekende reservekaft zien

@@ -66,7 +66,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 - Eerst een leeg vakje en dan een plaatje: het plaatje komt in dat vakje.
 - Eerst een plaatje: je "stempelt" het daarna op elk vakje dat je aantikt.
 - De gum werkt op dezelfde twee manieren.
-- "Fouten meteen laten zien" staat standaard aan. Het uiltje legt dan uit waarom iets botst en laat het botsende vakje knipperen.
+- "Fouten meteen laten zien" staat standaard aan. Ouders kunnen het in het ouderscherm vastzetten: `settings.mistakesLock` is `kind` (Evi mag kiezen), `aan` of `uit`. Bij `aan`/`uit` toont de knop onder de puzzel een slotje en zegt het uiltje dat papa of mama het heeft vastgezet. Omschakelen loopt via `applyShowMistakes`. Het uiltje legt dan uit waarom iets botst en laat het botsende vakje knipperen.
 
 ### Opslag in de browser (`localStorage`)
 | Sleutel | Inhoud |
@@ -113,4 +113,3 @@ Aangeboden, maar nog niet gevraagd of gedaan:
 - Andere plaatjessets, bijvoorbeeld paarden of zeedieren.
 - Opdrachten voorlezen voor als ze nog niet goed kan lezen.
 - Het ouderscherm heeft nog geen echte gegevens van Evi gezien. De drempels zijn getest met nagespeelde kinderen ("denker" 100%, "gokker" 6%). Zodra Bastiaan echte resultaten heeft, kun je de drempels en teksten bijstellen.
-- Een instelling voor ouders om "Fouten meteen laten zien" vast te zetten, zodat Evi hem niet zelf aan kan zetten. Nu is het een knop die iedereen kan gebruiken.

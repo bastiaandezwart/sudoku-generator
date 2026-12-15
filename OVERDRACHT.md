@@ -82,7 +82,7 @@ Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes moge
 - **Niveau** = kleur en sterren (groen ★, blauw ★★, goud ★★★). **Grootte** = vorm: 4×4 rond, 6×6 vierkant met ronde hoeken.
 - Geen herhaling: een sticker komt pas dubbel als de hele set binnen is, en nooit twee keer dezelfde achter elkaar.
 - Stickers zonder niveau (uit de allereerste versie) worden bij het laden opgeruimd; dat wilde Bastiaan zo. Stickers die eerder met een 6×6-puzzel verdiend werden maar uit een 4×4-set kwamen, staan op de 4×4-bladzijden.
-- **Bladzijde vol** (`pageJustFilled`, alleen bij de 25e *verschillende* sticker): `megaParty(key)` toont een schermvullend feest met vuurwerk en confetti op een canvas (`startFireworks`, ± 9 s, max. ± 3300 deeltjes), "GOED GEDAAN EVI!", fanfare en knallen. Werkt via plakken én via "Puzzel bekijken". Op een volle bladzijde staat de knop "🏆 Vol!" om het opnieuw af te spelen. Bij "minder beweging" alleen de tekst, zonder vuurwerk.
+- **Bladzijde vol** (`pageJustFilled`, alleen bij de 25e *verschillende* sticker): `megaParty(key)` toont een schermvullend feest met vuurwerk en confetti op een canvas (`startFireworks`, ± 9 s, max. ± 3300 deeltjes), "GOED GEDAAN EVI!", fanfare en knallen. Werkt via plakken én via "Puzzel bekijken". Op een volle bladzijde staat de knop "🏆 Vol!" om het opnieuw af te spelen. In het ouderscherm staat een demoknop (`megaParty(key, true)`): die sluit eerst het ouderscherm en toont een eigen tekst, zonder stickers, uiltje-tekst of meting. Bij "minder beweging" alleen de tekst, zonder vuurwerk.
 - Vermijd emoji die vierkante plaatjes zijn (🎆 🎇 🌠). Hun schaduw op een leeg plekje wordt een blok.
 
 ### Boek en kaft

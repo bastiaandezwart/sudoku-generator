@@ -716,6 +716,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .how { font-size: 0.9rem; color: var(--ink); }
 .how summary { cursor: pointer; font-weight: 600; }
 .how div { display: grid; gap: 8px; margin-top: 8px; }
+.demo { background: var(--lilac-soft); border-radius: 16px; padding: 14px 16px; }
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.demo-row label { font-weight: 600; font-size: 0.9rem; }
+.demo-row select { font: inherit; font-size: 0.95rem; padding: 7px 10px; border-radius: 12px; border: 2px solid #d9cff5; background: var(--surface); color: var(--ink); }
 .danger-link { border: 0; background: none; color: var(--red); text-decoration: underline; font-size: 0.85rem; padding: 4px 0; justify-self: start; }
 .danger-link.armed { font-weight: 700; }
 
@@ -1856,7 +1860,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
   // ------------------------------------------------------------ groot feest: vuurwerk + confetti
   let megaRun = null;
-  function megaParty(key) {
+  let megaDemo = false;
+  // demo = true: voorbeeld vanuit het ouderscherm (geen sticker, geen uiltje-tekst, niets opgeslagen)
+  function megaParty(key, demo) {
+    megaDemo = !!demo;
     const level = pageLevel(key), size = pageSize(key);
     const lines = [['GOED', ' ', 'GEDAAN'], ['EVI!']];
     const rainbow = ['#ff6b8b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc', '#ff8fc8'];
@@ -1870,18 +1877,21 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
         }).join('');
       }).join('') + '</span>';
     }).join('');
-    $('mega-sub').textContent = 'Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is helemaal vol! Alle ' + STICKER_SETS[key].length + ' stickers verzameld!';
+    $('mega-sub').textContent = demo
+      ? 'Zo ziet het eruit als een bladzijde helemaal vol is! Verzamel alle ' + STICKER_SETS[key].length + ' stickers van de ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde.'
+      : 'Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is helemaal vol! Alle ' + STICKER_SETS[key].length + ' stickers verzameld!';
     $('mega-stickers').innerHTML = STICKER_SETS[key].map(function (s, i) { return '<span style="--i: ' + i + '">' + s + '</span>'; }).join('');
     $('mega').hidden = false;
     $('mega-close').focus({ preventScroll: true });
     sounds.fanfare();
-    setBubble('Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is vol! Wat knap, Evi!', 'yay');
+    if (!demo) setBubble('Je ' + size + '×' + size + ' ' + STARS[level] + '-bladzijde is vol! Wat knap, Evi!', 'yay');
     if (!reduceMotion()) startFireworks();
   }
 
   function closeMega() {
     $('mega').hidden = true;
     if (megaRun) megaRun.stop();
+    if (megaDemo) { megaDemo = false; return; }
     // Een volgende uitdaging voorstellen.
     const levels = ['makkelijk', 'gemiddeld', 'moeilijk'];
     const nextKey = PAGES.slice(1).find(function (k) { return ownedCount(k) < STICKER_SETS[k].length; });
@@ -2304,6 +2314,12 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
             }).join('') + '</div></div>';
         }).join('') + '</div></section>';
     }
+    html += '<section class="demo"><h3>Het feest bekijken</h3>' +
+      '<p class="parent-sub" style="margin: -4px 0 10px !important">Als Evi alle 25 stickers van een bladzijde heeft, krijgt ze een groot feest met vuurwerk en confetti. Hier kun je het alvast bekijken of aan haar laten zien. Er komen geen stickers bij en er wordt niets gemeten.</p>' +
+      '<div class="demo-row"><label for="demo-page">Bladzijde</label><select id="demo-page">' +
+      PAGES.slice(1).map(function (k) {
+        return '<option value="' + k + '"' + (k === settings.size + '-' + settings.level ? ' selected' : '') + '>' + pageSize(k) + '×' + pageSize(k) + ' ' + STARS[pageLevel(k)] + ' ' + LEVEL_NAMES[pageLevel(k)] + '</option>';
+      }).join('') + '</select><button class="mini-btn" type="button" id="demo-play">🎆 Speel het feest af</button></div></section>';
     html += '<details class="how"><summary>Hoe wordt dit gemeten?</summary><div>' +
       '<p>Bij elk plaatje dat Evi neerlegt, kijkt de puzzel naar het bord zoals zij het op dat moment zag:</p>' +
       '<p><b>Wist het</b>: in één keer goed, op een plek waar maar één plaatje kon. Dat kon door wat er al in de rij, kolom of het vak stond, of omdat een plaatje in die rij, kolom of dat vak nergens anders meer paste.</p>' +
@@ -2314,6 +2330,11 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     if (all.length) html += '<button class="danger-link" type="button" id="log-clear">Alle gegevens wissen</button>';
 
     $('parent-body').innerHTML = html;
+    $('demo-play').addEventListener('click', function () {
+      const key = $('demo-page').value;
+      closeParent();
+      megaParty(key, true);
+    });
     $('parent-sub').textContent = recent.length ? 'Gebaseerd op de laatste ' + recent.length + (recent.length === 1 ? ' puzzel' : ' puzzels') + ' op dit apparaat. Alles blijft op dit apparaat.' : 'Alles blijft op dit apparaat.';
     const clr = $('log-clear');
     if (clr) clr.addEventListener('click', function () {

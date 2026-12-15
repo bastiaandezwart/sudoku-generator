@@ -1,0 +1,32 @@
+const { chromium } = require('playwright');
+// Demoknop in het ouderscherm: speelt het feest af zonder stickers toe te voegen.
+(async () => {
+  const out = process.argv[2] || '.';
+  const b = await chromium.launch(); const errs = [];
+  const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await p.goto('file://' + process.cwd() + '/kids.html');
+  await p.evaluate(() => localStorage.clear()); await p.reload();
+  await p.waitForFunction(() => document.querySelectorAll('.cell').length > 0);
+  const before = await p.evaluate(() => ({ st: JSON.parse(localStorage.getItem('puzzelpret:v1')).stickers.length, bubble: document.getElementById('bubble').textContent }));
+  await p.click('#parent-open');
+  const [a, c] = (await p.textContent('#gate-q')).split('×').map(x => parseInt(x));
+  await p.fill('#gate-input', String(a * c)); await p.click('#gate-form button');
+  await p.waitForSelector('#demo-play');
+  await p.locator('.demo').scrollIntoViewIfNeeded();
+  await p.screenshot({ path: out + '/demo-panel.png' });
+  console.log('keuzes:', (await p.$$eval('#demo-page option', o => o.map(x => x.textContent))).join(' | '));
+  await p.selectOption('#demo-page', '6-moeilijk');
+  await p.click('#demo-play');
+  await p.waitForSelector('#mega:not([hidden])');
+  console.log('ouderscherm dicht:', await p.isHidden('#parent'), '| tekst:', await p.textContent('#mega-sub'));
+  console.log('stickers in de demo:', (await p.textContent('#mega-stickers')).slice(0, 12), '…');
+  await p.waitForTimeout(2000);
+  console.log('vuurwerk loopt, deeltjes:', await p.getAttribute('#mega-canvas', 'data-n'));
+  await p.screenshot({ path: out + '/demo-party.png' });
+  await p.click('#mega-close'); await p.waitForTimeout(200);
+  const after = await p.evaluate(() => ({ st: JSON.parse(localStorage.getItem('puzzelpret:v1')).stickers.length, bubble: document.getElementById('bubble').textContent, bookAfter: document.getElementById('book-after').hidden }));
+  console.log('na sluiten: feest weg =', await p.isHidden('#mega'), '| stickers', before.st, '->', after.st, '| uiltje ongewijzigd:', before.bubble === after.bubble, '| geen "Nog een puzzel"-vak:', after.bookAfter);
+  console.log('errors', errs); await b.close();
+})();

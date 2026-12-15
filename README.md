@@ -18,7 +18,7 @@ Open `index.html` in je browser. Dat is alles.
 
 Open `kids.html` voor een versie voor kinderen van 5 tot 8 jaar:
 
-- Plaatjes in plaats van cijfers: dieren, fruit, sprookjes of kerst. Cijfers kan ook. Bij kerst valt er sneeuw, draagt het uiltje een kerstmuts en klinkt Jingle Bells als je de puzzel oplost.
+- Plaatjes in plaats van cijfers: dieren, fruit, sprookjes of (van 1 december tot en met 6 januari) kerst. Cijfers kan ook. Bij kerst valt er sneeuw, draagt het uiltje een kerstmuts en klinkt Jingle Bells als je de puzzel oplost.
 - Alleen 4×4 en 6×6, met de moeilijkheid in sterren (★ tot ★★★).
 - Twee manieren om te spelen: tik eerst een leeg vakje en dan een plaatje, of kies eerst een plaatje en "stempel" het op de vakjes.
 - Een uiltje legt uit wat er mis is ("Er staat al een 🐱 in deze rij") en moedigt aan.

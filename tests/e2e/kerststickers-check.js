@@ -3,7 +3,13 @@ const { chromium } = require('playwright');
 (async () => {
   const out = process.argv[2];
   const b = await chromium.launch(); const errs = [];
-  const p = await b.newPage({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2 });
+  const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2 });
+  // Klok op 15 december: het kerstthema bestaat alleen in de kersttijd.
+  await ctx.addInitScript(() => {
+    const D = Date, off = new D('2026-12-15T10:00:00').getTime() - D.now();
+    window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + off])); } static now() { return D.now() + off; } };
+  });
+  const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + process.cwd() + '/kids.html');
   // Begin met één gewone sticker, één kerststicker en een kapotte kerststicker (geen kerst-emoji).

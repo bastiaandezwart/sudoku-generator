@@ -93,12 +93,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .group-label { font-weight: 600; font-size: 0.95rem; margin: 0 0 6px; color: var(--muted); }
 
 .choices { display: grid; gap: 8px; }
-.choices.themes { grid-template-columns: repeat(5, 1fr); }
+.choices.themes { grid-template-columns: repeat(var(--n, 5), 1fr); }
 .choices.two { grid-template-columns: repeat(2, 1fr); }
 .choices.three { grid-template-columns: repeat(3, 1fr); }
 .size-level { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
 @media (max-width: 560px) { .size-level { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 560px) { .choices.themes { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .choices.themes:not([data-n="4"]) { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 420px) { .choices.themes[data-n="4"] { grid-template-columns: repeat(2, 1fr); } }
 .choice {
   border: 3px solid transparent;
   background: var(--lilac-soft);
@@ -955,7 +956,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   // Ouderinstelling: 'kind' = Evi mag kiezen, 'aan' = altijd aan, 'uit' = altijd uit.
   if (['kind', 'aan', 'uit'].indexOf(settings.mistakesLock) < 0) settings.mistakesLock = 'kind';
   if (settings.mistakesLock !== 'kind') settings.showMistakes = settings.mistakesLock === 'aan';
-  if (!THEMES[settings.theme]) settings.theme = 'dieren';
+  if (!THEMES[settings.theme] || (settings.theme === 'kerst' && !isKerstSeason())) settings.theme = 'dieren';
   if (settings.size !== 4 && settings.size !== 6) settings.size = 4;
   if (['makkelijk', 'gemiddeld', 'moeilijk'].indexOf(settings.level) < 0) settings.level = 'makkelijk';
   let stickers = normalizeStickers(saved.stickers);
@@ -1156,7 +1157,9 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     }
     snow.innerHTML = html;
   }
-  function isDecember() { return new Date().getMonth() === 11; }
+  // Kersttijd: 1 december t/m 6 januari (Driekoningen). Daarbuiten is het kerstthema verborgen.
+  function isKerstSeason() { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); }
+  function isBeforeChristmas() { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 24; }
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function setBubble(html, kind, bounce) {
     els.bubble.innerHTML = '<span class="say">' + html + '</span>';
@@ -1181,7 +1184,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   // ------------------------------------------------------------ instellingen
   function buildThemeChoices() {
     els.themes.innerHTML = '';
-    Object.keys(THEMES).forEach(function (key) {
+    const keys = Object.keys(THEMES).filter(function (key) { return key !== 'kerst' || isKerstSeason(); });
+    els.themes.dataset.n = keys.length;
+    els.themes.style.setProperty('--n', keys.length);
+    keys.forEach(function (key) {
       const t = THEMES[key];
       const b = document.createElement('button');
       b.type = 'button';
@@ -1597,7 +1603,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   }
 
   // ------------------------------------------------------------ stickerboek
-  const PAGES = ['kaft', '4-makkelijk', '4-gemiddeld', '4-moeilijk', '6-makkelijk', '6-gemiddeld', '6-moeilijk', 'kerst'];
+  // De kerstbladzijde is er in de kersttijd, en daarna alleen als Evi al kerststickers heeft.
+  function pagesNow() {
+    const base = ['kaft', '4-makkelijk', '4-gemiddeld', '4-moeilijk', '6-makkelijk', '6-gemiddeld', '6-moeilijk'];
+    const hasKerst = stickers.some(function (x) { return x.set === 'kerst'; });
+    return isKerstSeason() || hasKerst ? base.concat('kerst') : base;
+  }
+  let PAGES = pagesNow();
   const pageLevel = function (key) { return key === 'kerst' ? 'kerst' : key.slice(2); };
   const pageSize = function (key) { return key === 'kerst' ? 0 : Number(key[0]); };
   // Hoe een bladzijde heet in zinnen: "je 4×4 ★-bladzijde" of "je kerstbladzijde".
@@ -1632,7 +1644,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       LEVELS3.map(function (l) {
         return '<button type="button" class="book-tab lvl-' + l + '" data-level="' + l + '" aria-label="Bladzijde ' + LEVEL_NAMES[l] + '"><span class="lvl-stars">' + STARS[l] + '</span></button>';
       }).join('') +
-      '<button type="button" class="book-tab lvl-kerst tab-kerst" data-level="kerst" aria-label="Kerstbladzijde">🎄</button>';
+      (PAGES.indexOf('kerst') >= 0 ? '<button type="button" class="book-tab lvl-kerst tab-kerst" data-level="kerst" aria-label="Kerstbladzijde">🎄</button>' : '');
     $('book-tabs').querySelectorAll('.book-tab').forEach(function (b) {
       b.addEventListener('click', function () {
         const l = b.dataset.level;
@@ -2527,6 +2539,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     const snap = data && data.game ? data : null;
     if (snap && Array.isArray(snap.stickers)) stickers = normalizeStickers(snap.stickers);
     if (snap && snap.settings) Object.assign(settings, snap.settings);
+    if (settings.theme === 'kerst' && !isKerstSeason()) settings.theme = 'dieren';
+    PAGES = pagesNow();
     buildThemeChoices();
     syncChoices();
     applySeason();
@@ -2536,8 +2550,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     const parsed = restore && S.parseCode(restore.code);
     if (parsed && (parsed.size === 4 || parsed.size === 6)) startGame(parsed.size, parsed.level, parsed.seed, restore);
     else startGame(settings.size, settings.level, Math.floor(Math.random() * 1e6));
-    // In december tipt het uiltje de kerstplaatjes (niet midden in een puzzel).
-    if (isDecember() && settings.theme !== 'kerst' && !hasProgress() && !solved) {
+    // Tot en met kerstavond tipt het uiltje de kerstplaatjes (niet midden in een puzzel).
+    if (isBeforeChristmas() && settings.theme !== 'kerst' && !hasProgress() && !solved) {
       setBubble('Het is bijna kerst! 🎄 Wil je met <b>kerstplaatjes</b> spelen?' +
         '<span class="ask"><button class="mini-btn" type="button" id="ask-kerst">Ja, kerst!</button></span>', 'yay');
       $('ask-kerst').addEventListener('click', function () { $('theme-kerst').click(); });

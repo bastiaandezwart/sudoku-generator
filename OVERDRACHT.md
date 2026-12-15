@@ -65,7 +65,10 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 ### Kerstthema (december 2026)
 - Thema `kerst`: 🎄 🎅 ⛄ 🔔 🎁 🦌. `applySeason()` zet dan `body.kerst`: sneeuwvlokken in `#snow` (vóór de inhoud, `pointer-events: none`, onder de feest-lagen; uit bij "minder beweging") en een kerstmuts (SVG `.owl .hat`) op het uiltje.
 - Bij kerst: winnen speelt `sounds.jingle()` (begin van Jingle Bells, publiek domein) en het uiltje zegt "Ho ho ho, opgelost!"; extra aanmoedigingen in `KERST_CHEERS`.
-- In december tipt het uiltje bij het openen de kerstplaatjes, met een knop "Ja, kerst!" (niet als je midden in een puzzel zit of al kerst speelt).
+- **Alleen in de kersttijd** (`isKerstSeason()`: 1 december t/m 6 januari, Driekoningen). Daarbuiten is de knop Kerst weg en valt een opgeslagen thema `kerst` terug op `dieren`. Volgend jaar in december komt alles vanzelf terug. Zo besloten door Bastiaan ("na kerst verbergen").
+- De kerstbladzijde (`pagesNow()`) is er in de kersttijd, en daarna alleen als er al kerststickers zijn: verdiende stickers verdwijnen nooit.
+- Tot en met kerstavond (`isBeforeChristmas()`) tipt het uiltje bij het openen de kerstplaatjes, met een knop "Ja, kerst!" (niet als je midden in een puzzel zit of al kerst speelt).
+- Test kersttijd: `node tests/e2e/seizoen-check.js <map>`. De kersttests zetten de klok op 15 december, zodat ze ook buiten de kersttijd slagen.
 - **Kerststickers**: wie wint met het thema kerst krijgt een sticker uit `STICKER_SETS.kerst` (25, geen dubbele met andere sets), opgeslagen als `{s, level, size, set: 'kerst', t}`. `keyOf()` geeft dan `'kerst'`; dat is ook de laatste bladzijde in `PAGES`, met tabblad 🎄. `stickerLook()` geeft klassen en badge (❄, rood gestippeld), `pageWhat()` de naam in zinnen ("je kerstbladzijde"). Vanaf de kerstbladzijde gaan de sterren-tabbladen naar het deel waar je vandaan kwam (`kerstReturnSize`).
 - Test kerststickers: `node tests/e2e/kerststickers-check.js <map>`.
 - Test: `node tests/e2e/kerst-check.js <map>`.

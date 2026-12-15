@@ -51,7 +51,7 @@ Het script vervangt de onderlinge links: in de repo linken de pagina's naar `ind
 
 Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-kopjes):
 
-1. **Gegevens:** `THEMES` (dieren/fruit/sprookjes/cijfers), `STICKER_SETS`, `LEVEL_NAMES`, `CHEERS`.
+1. **Gegevens:** `THEMES` (dieren/fruit/sprookjes/kerst/cijfers), `STICKER_SETS`, `LEVEL_NAMES`, `CHEERS`.
 2. **Opslag:** `settings`, `stickers`, `persist()`, `normalizeStickers()`.
 3. **Zetten bijhouden (voor ouders):** `logStart`, `logPlace`, `logMove`, `logEnd`.
 4. **Geluid:** WebAudio, met tonen en ruis; alleen na een tik van de gebruiker.
@@ -61,6 +61,13 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 8. **Plakken en feest:** `stickIt`, `pageJustFilled`, `megaParty`, `startFireworks`. Een eigen rAF-"camera" scrollt mee terwijl de sticker zweeft. Daarna bladert het boek en vliegt de sticker naar zijn plekje, midden in beeld.
 9. **Ouderscherm:** `renderParent`, `openParent` (met een rekensommetje als poort), `summarize`.
 10. **Start:** `boot()` en `window.claude.hot` voor live updates in de viewer.
+
+### Kerstthema (december 2026)
+- Thema `kerst`: 🎄 🎅 ⛄ 🔔 🎁 🦌. `applySeason()` zet dan `body.kerst`: sneeuwvlokken in `#snow` (vóór de inhoud, `pointer-events: none`, onder de feest-lagen; uit bij "minder beweging") en een kerstmuts (SVG `.owl .hat`) op het uiltje.
+- Bij kerst: winnen speelt `sounds.jingle()` (begin van Jingle Bells, publiek domein) en het uiltje zegt "Ho ho ho, opgelost!"; extra aanmoedigingen in `KERST_CHEERS`.
+- In december tipt het uiltje bij het openen de kerstplaatjes, met een knop "Ja, kerst!" (niet als je midden in een puzzel zit of al kerst speelt).
+- Er is (nog) geen kerststickerset: de stickers horen bij grootte en niveau, niet bij het thema. Een kerstbladzijde vraagt een aanpassing van het boek (bladzijden, tabbladen, feest).
+- Test: `node tests/e2e/kerst-check.js <map>`.
 
 ### Bediening (zo besloten na testen)
 - Eerst een leeg vakje en dan een plaatje: het plaatje komt in dat vakje.

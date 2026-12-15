@@ -92,12 +92,12 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .group-label { font-weight: 600; font-size: 0.95rem; margin: 0 0 6px; color: var(--muted); }
 
 .choices { display: grid; gap: 8px; }
-.choices.themes { grid-template-columns: repeat(4, 1fr); }
+.choices.themes { grid-template-columns: repeat(5, 1fr); }
 .choices.two { grid-template-columns: repeat(2, 1fr); }
 .choices.three { grid-template-columns: repeat(3, 1fr); }
 .size-level { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
 @media (max-width: 560px) { .size-level { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 420px) { .choices.themes { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .choices.themes { grid-template-columns: repeat(3, 1fr); } }
 .choice {
   border: 3px solid transparent;
   background: var(--lilac-soft);
@@ -115,6 +115,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .choice[aria-pressed="true"] { border-color: var(--pink); background: var(--pink-soft); }
 .choice .sample { font-family: var(--emoji), var(--font); font-size: 1.35rem; letter-spacing: 0.05em; line-height: 1.2; }
 .choice .sample.digits { font-family: var(--font); font-weight: 700; }
+.choices.themes .sample { white-space: nowrap; }
+@media (min-width: 561px) { .choices.themes .sample { font-size: 1.15rem; letter-spacing: 0; } }
 .choice .sample.digits b:nth-child(1) { color: var(--pink); }
 .choice .sample.digits b:nth-child(2) { color: var(--sun); }
 .choice .sample.digits b:nth-child(3) { color: var(--mint); }
@@ -139,7 +141,27 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
 /* --- uiltje --- */
 .owl-row { display: flex; align-items: flex-end; gap: 10px; }
-.owl { font-family: var(--emoji); font-size: 3rem; line-height: 1; flex: none; }
+.owl { font-family: var(--emoji); font-size: 3rem; line-height: 1; flex: none; position: relative; }
+/* Kerstmuts op het uiltje, alleen bij de kerstplaatjes. */
+.owl .hat { display: none; position: absolute; left: 0.02em; top: -0.42em; width: 0.86em; height: 0.66em; transform: rotate(-14deg); pointer-events: none; }
+.kerst .owl .hat { display: block; }
+
+/* --- sneeuw (kerstplaatjes): valt over alles heen, tikken gaan erdoorheen; onder de feest-lagen --- */
+.snow { position: fixed; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
+.snow span {
+  position: absolute;
+  top: -1.5em;
+  color: #fff;
+  text-shadow: 0 0 2px #7fb2ec, 0 0 6px rgba(63, 169, 245, 0.6);
+  font-family: system-ui, sans-serif;
+  animation: snowfall linear infinite;
+}
+@keyframes snowfall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(var(--sway, 20px), 55vh) rotate(180deg); }
+  100% { transform: translate(0, 110vh) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 .bubble {
   position: relative;
   flex: 1;
@@ -744,6 +766,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 </style>
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <h1 aria-label="Puzzelpret"><span>P</span><span>u</span><span>z</span><span>z</span><span>e</span><span>l</span><span>p</span><span>r</span><span>e</span><span>t</span></h1>
@@ -780,7 +803,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   </section>
 
   <div class="owl-row">
-    <div class="owl" aria-hidden="true">🦉</div>
+    <div class="owl" aria-hidden="true">🦉<svg class="hat" viewBox="0 0 60 46"><path d="M6 36 C14 14 30 2 50 8 C42 14 40 24 46 34 Z" fill="#e2405a"/><path d="M50 8 C55 14 56 22 52 28" fill="none" stroke="#e2405a" stroke-width="7" stroke-linecap="round"/><circle cx="52" cy="30" r="6" fill="#fff" stroke="#e8e0f5" stroke-width="1.5"/><rect x="2" y="32" width="48" height="11" rx="5.5" fill="#fff" stroke="#e8e0f5" stroke-width="1.5"/></svg></div>
     <div class="bubble" id="bubble" role="status" aria-live="polite">Hallo! Kies een plaatje en tik op een leeg vakje.</div>
   </div>
 
@@ -881,6 +904,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     dieren:    { label: 'Dieren',    symbols: ['🐱', '🐶', '🐰', '🦊', '🐼', '🐸'], names: ['poes', 'hond', 'konijn', 'vos', 'panda', 'kikker'] },
     fruit:     { label: 'Fruit',     symbols: ['🍓', '🍌', '🍇', '🍊', '🍉', '🍒'], names: ['aardbei', 'banaan', 'druiven', 'sinaasappel', 'watermeloen', 'kersen'] },
     sprookjes: { label: 'Sprookjes', symbols: ['🦄', '🌈', '🌙', '🌸', '👑', '🦋'], names: ['eenhoorn', 'regenboog', 'maan', 'bloem', 'kroon', 'vlinder'] },
+    kerst:     { label: 'Kerst',     symbols: ['🎄', '🎅', '⛄', '🔔', '🎁', '🦌'], names: ['kerstboom', 'kerstman', 'sneeuwpop', 'belletje', 'cadeautje', 'rendier'], winText: 'Ho ho ho, opgelost!' },
     cijfers:   { label: 'Cijfers',   symbols: ['1', '2', '3', '4', '5', '6'], names: ['1', '2', '3', '4', '5', '6'], digits: true },
   };
   // Elke grootte en elk niveau heeft zijn eigen stickers: hoe moeilijker, hoe bijzonderder.
@@ -898,6 +922,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   const LEVEL_NAMES = { makkelijk: 'Makkelijk', gemiddeld: 'Gemiddeld', moeilijk: 'Moeilijk' };
   const LEVEL_ADJ = { makkelijk: 'makkelijke', gemiddeld: 'gemiddelde', moeilijk: 'moeilijke' };
   const CHEERS = ['Goed zo!', 'Super!', 'Knap hoor!', 'Wauw!', 'Ga zo door!', 'Top!', 'Heel goed!', 'Jij kan dit!'];
+  const KERST_CHEERS = ['Ho ho ho!', 'Wat feestelijk!', 'Daar wordt de kerstman blij van!', 'Je bent een kerstster!'];
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -1078,6 +1103,15 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     },
     shuffle() { [0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach(function (w, k) { tone(520 + k * 80, 0.06, 'triangle', w, 0.06); }); },
     win() { [523, 659, 784, 1047, 1319].forEach(function (f, k) { tone(f, 0.3, 'triangle', k * 0.11, 0.14); }); },
+    // Kerstplaatjes: het begin van 'Jingle Bells' met belletjes erbij.
+    jingle() {
+      const E = 659, G = 784, C = 523, D = 587, b = 0.17;
+      [[E, 0, 1], [E, 1, 1], [E, 2, 2], [E, 4, 1], [E, 5, 1], [E, 6, 2], [E, 8, 1], [G, 9, 1], [C, 10, 1.5], [D, 11.5, 0.5], [E, 12, 3]].forEach(function (n) {
+        tone(n[0], n[2] * b + 0.12, 'triangle', n[1] * b, 0.15);
+        tone(n[0] * 2, n[2] * b * 0.6 + 0.08, 'sine', n[1] * b, 0.05);
+      });
+      [0, 4, 8, 12].forEach(function (k) { tone(2637, 0.12, 'sine', k * b, 0.04); tone(3136, 0.1, 'sine', k * b + 0.05, 0.03); });
+    },
   };
 
   // ------------------------------------------------------------ helpers
@@ -1089,6 +1123,22 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       : '<span class="sym">' + t.symbols[v - 1] + '</span>';
   }
   function symText(v) { return theme().symbols[v - 1]; }
+  // Kerstplaatjes: sneeuw op de achtergrond en een kerstmuts voor het uiltje.
+  function applySeason() {
+    const on = settings.theme === 'kerst';
+    document.body.classList.toggle('kerst', on);
+    const snow = $('snow');
+    if (!on) { snow.innerHTML = ''; return; }
+    if (snow.childElementCount) return;
+    let html = '';
+    for (let k = 0; k < 28; k++) {
+      const size = 0.7 + Math.random() * 1.1;
+      html += '<span style="left: ' + (Math.random() * 100).toFixed(1) + '%; font-size: ' + size.toFixed(2) + 'rem; opacity: ' + (0.55 + Math.random() * 0.45).toFixed(2) +
+        '; --sway: ' + Math.round(Math.random() * 60 - 30) + 'px; animation-duration: ' + (9 + Math.random() * 10).toFixed(1) + 's; animation-delay: -' + (Math.random() * 18).toFixed(1) + 's">' + (k % 3 ? '❄' : '•') + '</span>';
+    }
+    snow.innerHTML = html;
+  }
+  function isDecember() { return new Date().getMonth() === 11; }
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function setBubble(html, kind, bounce) {
     els.bubble.innerHTML = '<span class="say">' + html + '</span>';
@@ -1126,12 +1176,14 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       b.addEventListener('click', function () {
         settings.theme = key;
         syncChoices();
+        applySeason();
         if (game) {
           buildPalette();
           render();
           dealAnimation();
           sounds.shuffle();
-          setBubble(t.digits ? 'Nu spelen we met cijfers!' : 'Nu spelen we met ' + t.label.toLowerCase() + '! ' + t.symbols.slice(0, game.size).join(' '), '', true);
+          if (key === 'kerst') { sounds.jingle(); setBubble('Ho ho ho! Nu spelen we met kerstplaatjes! ' + t.symbols.slice(0, game.size).join(' '), 'yay', true); }
+          else setBubble(t.digits ? 'Nu spelen we met cijfers!' : 'Nu spelen we met ' + t.label.toLowerCase() + '! ' + t.symbols.slice(0, game.size).join(' '), '', true);
         }
         persist();
       });
@@ -1408,7 +1460,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       wrong.delete(i);
       sounds.pop();
       correctStreak++;
-      if (correctStreak % 3 === 0) setBubble(CHEERS[Math.floor(Math.random() * CHEERS.length)], 'yay');
+      if (correctStreak % 3 === 0) {
+        const pool = settings.theme === 'kerst' ? CHEERS.concat(KERST_CHEERS, KERST_CHEERS) : CHEERS;
+        setBubble(pool[Math.floor(Math.random() * pool.length)], 'yay');
+      }
       else if (els.bubble.classList.contains('oops')) setBubble('Ja, zo past het!', 'yay');
     }
     afterChange();
@@ -1492,8 +1547,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     render();
     renderBook();
     persist();
-    sounds.win();
-    setBubble('Hoera, opgelost! Je verdiende een ' + STARS[level] + '-sticker.', 'yay');
+    if (settings.theme === 'kerst') sounds.jingle(); else sounds.win();
+    setBubble((theme().winText || 'Hoera, opgelost!') + ' Je verdiende een ' + STARS[level] + '-sticker.', 'yay');
     els.partyStars.innerHTML = [1, 2, 3].map(function (k) { return '<span class="' + (k <= hearts ? '' : 'off') + '">♥</span>'; }).join('');
     els.partyStars.setAttribute('aria-label', hearts + ' van de 3 hartjes');
     els.partySticker.className = 'party-sticker sticker lvl-' + level + ' size-' + size;
@@ -2439,12 +2494,19 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     if (snap && snap.settings) Object.assign(settings, snap.settings);
     buildThemeChoices();
     syncChoices();
+    applySeason();
     buildTabs();
     renderBook();
     const restore = (snap && snap.game) || saved.game;
     const parsed = restore && S.parseCode(restore.code);
     if (parsed && (parsed.size === 4 || parsed.size === 6)) startGame(parsed.size, parsed.level, parsed.seed, restore);
     else startGame(settings.size, settings.level, Math.floor(Math.random() * 1e6));
+    // In december tipt het uiltje de kerstplaatjes (niet midden in een puzzel).
+    if (isDecember() && settings.theme !== 'kerst' && !hasProgress() && !solved) {
+      setBubble('Het is bijna kerst! 🎄 Wil je met <b>kerstplaatjes</b> spelen?' +
+        '<span class="ask"><button class="mini-btn" type="button" id="ask-kerst">Ja, kerst!</button></span>', 'yay');
+      $('ask-kerst').addEventListener('click', function () { $('theme-kerst').click(); });
+    }
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function () {

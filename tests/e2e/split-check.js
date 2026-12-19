@@ -30,13 +30,13 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(1500);
   await p.locator('.stickers').screenshot({ path: out + '/split-6.png' });
   // size switch -> 4x4 same level page, tabs
-  await p.click('#book-sizes button[data-size="4"]'); await p.waitForTimeout(1300);
+  await p.click('#book-sizes button[data-sec="4"]'); await p.waitForTimeout(1300);
   console.log('after 4x4 switch:', await p.textContent('#page-label'));
   await p.click('.book-tab[data-level="moeilijk"]'); await p.waitForTimeout(1200);
   console.log('after ★★★ tab:', await p.textContent('#page-label'));
   await p.locator('.stickers').screenshot({ path: out + '/split-4hard.png' });
   await p.click('.book-tab[data-level="kaft"]'); await p.waitForTimeout(1500);
-  await p.click('#book-sizes button[data-size="6"]'); await p.waitForTimeout(1500);
+  await p.click('#book-sizes button[data-sec="6"]'); await p.waitForTimeout(1500);
   console.log('cover -> 6x6 switch:', await p.textContent('#page-label'));
   console.log('scrollWidth', await p.evaluate(() => document.documentElement.scrollWidth), 'errors', errs);
   await b.close();

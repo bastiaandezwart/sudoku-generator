@@ -13,6 +13,8 @@ Draaien vanuit de root van de repository, met een map voor screenshots:
     node tests/e2e/lock-check.js /tmp/shots     # ouderinstelling 'Fouten meteen laten zien': kiezen / altijd aan / altijd uit
     node tests/e2e/kerst-check.js /tmp/shots    # kerstthema: decembertip, sneeuw, kerstmuts, Jingle Bells-tekst bij winnen
     node tests/e2e/kerststickers-check.js /tmp/shots # kerststickers: kerstbladzijde, 🎄-tabblad, opslag, feest bij volle bladzijde
+    node tests/e2e/puzzels-check.js /tmp/shots  # andere puzzels: slot, openen, nonogram/logigram/torens oplossen, stickers, ouderscherm
+    node tests/e2e/puzzels-moeilijk-check.js /tmp/shots # andere puzzels op ★★★: past op 360 px en breed scherm, op te lossen met Help mij
     node tests/e2e/seizoen-check.js /tmp/shots  # kersttijd: kerst alleen van 1 december t/m 6 januari, kerstbladzijde blijft als er stickers zijn
 
 Elk script print zijn bevindingen en `errors []` als er geen paginafouten waren.

@@ -1,27 +1,29 @@
 # Overdracht: Sudokumaker en Puzzelpret
 
-Stand van zaken op 24 november 2026, aan het eind van de eerste bouwsessie.
+Stand van zaken op 19 december 2026 (eerste bouwsessie: 24 november 2026).
 Lees dit voordat je verder bouwt. `README.md` beschrijft het product voor gebruikers; dit document beschrijft hoe het in elkaar zit en wat er besloten is.
 
 ## In het kort
 
 - **Sudokumaker** (`index.html`): sudoku's van 4×4, 6×6 en 9×9 in vier niveaus, met cijfers. Voor volwassenen.
 - **Puzzelpret** (`kids.html`): de kinderversie voor **Evi** (5 tot 8 jaar). Plaatjes in plaats van cijfers, 4×4 en 6×6, drie niveaus (★ tot ★★★), een uiltje dat helpt, een stickerboek met een eigen kaft, en een ouderscherm dat meet of ze het weet of gokt.
-- Alles is statische HTML/CSS/JS zonder build-stap en zonder dependencies. Beide pagina's gebruiken dezelfde generator `sudoku.js`.
+- Puzzelpret heeft sinds december 2026 ook drie andere puzzels: **nonogram**, **torenpuzzel** en **logigram**, elk met eigen stickerbladzijden. Ze zitten op slot tot Evi genoeg sudoku's heeft opgelost (zie "Andere puzzels").
+- Alles is statische HTML/CSS/JS zonder build-stap en zonder dependencies. Beide pagina's gebruiken dezelfde generator `sudoku.js`; Puzzelpret gebruikt daarnaast `puzzels.js`.
 - De opdrachtgever is Bastiaan (de vader). Hij schrijft Nederlands; antwoord in het Nederlands.
 
 ## Waar alles staat
 
 | Wat | Waar |
 |---|---|
-| Branch | `ccr-0f5b84f9-w52rzc` (alles gepusht, geen pull request) |
+| Branch | `main`; werk gaat via een `claude/...`-branch en een pull request |
 | Puzzelpret online | https://claude.ai/artifact/AVAazgAjGyJeGG4yeXMkPx (privé artifact van Bastiaan) |
 | Sudokumaker online | https://claude.ai/artifact/RW6UevvC3q7egpsp7uVQPF (privé artifact van Bastiaan) |
 | Generator | `sudoku.js` |
+| Generators andere puzzels | `puzzels.js` (nonogram, torenpuzzel, logigram) |
 | Kinderversie | `kids.html` (± 1900 regels: CSS, HTML en JS in één bestand) |
 | Volwassenversie | `index.html` |
 | Kaftplaatje | `assets/kaft-evi.webp` (72 KB) en `assets/kaft-evi.jpg` (reserve), 1000×1241 |
-| Unit tests | `node test.js` (180 puzzels: uniek, geldig, juiste niveaus) |
+| Unit tests | `node test.js` (180 puzzels: uniek, geldig, juiste niveaus) en `node test-puzzels.js` (246 andere puzzels: uniek en zonder gokken op te lossen) |
 | Browsertests | `tests/e2e/` (zie de README daar) |
 | Online versies klaarmaken | `python3 tools/build_artifacts.py <map>` |
 
@@ -32,7 +34,7 @@ De artifacts krijgen bij publiceren zelf een `<head>`/`<body>`-skelet. Daarom pu
 1. `python3 tools/build_artifacts.py <scratchpad>/build`
 2. In een **nieuwe sessie** eerst de artifact lezen met de Artifact-tool (`action: "read"`, met de `url`). Een publicatie naar een artifact dat de sessie nog niet gelezen heeft, wordt geweigerd.
 3. Publiceren met `url` erbij:
-   - Puzzelpret: `file_path` = `<build>/kids/puzzelpret.html`, `files` = `{"sudoku.js": "<build>/kids/sudoku.js"}`. De kaftplaatjes (`assets/kaft-evi.webp`/`.jpg`) staan er al en blijven staan; stuur ze alleen mee als ze veranderd zijn.
+   - Puzzelpret: `file_path` = `<build>/kids/puzzelpret.html`, `files` = `{"sudoku.js": "<build>/kids/sudoku.js", "puzzels.js": "<build>/kids/puzzels.js"}`. De kaftplaatjes (`assets/kaft-evi.webp`/`.jpg`) staan er al en blijven staan; stuur ze alleen mee als ze veranderd zijn.
    - Sudokumaker: `file_path` = `<build>/site/sudokumaker.html`, `files` = `{"sudoku.js": "<build>/site/sudoku.js"}`.
 4. Geen `icon` meegeven bij bijwerken (de artifacts houden hun icoon: Puzzelpret "star", Sudokumaker "puzzle").
 
@@ -82,8 +84,9 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 ### Opslag in de browser (`localStorage`)
 | Sleutel | Inhoud |
 |---|---|
-| `puzzelpret:v1` | `{settings, stickers, game}`. Een sticker is `{s: emoji, level, size: 4\|6, t}`. `game` bevat de code en de voortgang. |
+| `puzzelpret:v1` | `{settings, stickers, game, alt}`. Een sticker is `{s: emoji, level, size: 4\|6, t}`, of `{s, level, game: 'torens'\|'logigram'\|'nonogram', t}` voor de andere puzzels. `game` bevat de code en de voortgang van de sudoku, `alt` per puzzelsoort de code en de voortgang. Nieuw in `settings`: `mode`, `altLevel`, `gameLocks`, `earned`, `announced`, `nonoSeen`. |
 | `puzzelpret:log` | `{games: [...]}`, de laatste 60 puzzels: `{code, size, level, start, end, solved, fb, moves}`. Een zet is `[ms sinds start, cel, waarde, soort, aantal mogelijke plaatjes, snelHerkans 0/1]`. `fb`: 1 = fouten getoond, 0 = niet, 2 = gewisseld tijdens de puzzel. |
+| `puzzelpret:extra` | `{games: [...]}`, de laatste 60 andere puzzels: `{g, level, code, start, end, solved, mistakes, hints, resets}`. Het ouderscherm toont per puzzelsoort hoeveel er zijn opgelost, met fouten en hulp. |
 | `sudokumaker:v1` | Voortgang van de volwassenversie. |
 
 Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes mogelijk), `P` goed na eerdere fout in hetzelfde vakje, `W` fout maar past volgens de regels, `B` fout en botst, `E` gegumd, `H` hulp, `R` opnieuw begonnen. "Zeker" betekent: een naked of hidden single op het bord zoals het kind het zag.
@@ -97,8 +100,26 @@ Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes moge
 - Vermijd emoji die vierkante plaatjes zijn (🎆 🎇 🌠). Hun schaduw op een leeg plekje wordt een blok.
 
 ### Boek en kaft
-- Acht bladzijden: kaft, 4×4 ★ ★★ ★★★, 6×6 ★ ★★ ★★★, kerst. Er is een knop 4×4 | 6×6 en er zijn tabbladen per niveau; bladeren kan ook door te vegen.
+- Acht bladzijden: kaft, 4×4 ★ ★★ ★★★, 6×6 ★ ★★ ★★★, kerst. Daarna drie bladzijden per open andere puzzel. Er zijn knoppen per deel (4×4 | 6×6 | puzzels) en tabbladen per niveau; bladeren kan ook door te vegen.
 - De kaft is Evi's eigen plaatje (gemaakt met Gemini, met de titel "Het stickerboek van Evi" erin). De getekende SVG-kaft eronder verschijnt alleen als het plaatje niet laadt.
+
+## Andere puzzels (december 2026)
+
+Bastiaan vroeg om puzzels naast sudoku. Evi leest goed en mag uitgedaagd worden; daarom deze drie, die alle drie met logisch nadenken op te lossen zijn, zonder gokken.
+
+- **Generators** in `puzzels.js` (globale `Puzzels`, ook `require`-baar): `generate(game, level, seed)`, `parseCode`, en mensachtige oplossers die controleren dat elke puzzel uniek is en zonder gokken lukt. Codes zoals `torens-moeilijk-4821`. Deterministisch per seed, net als `sudoku.js`.
+  - **Torenpuzzel**: ★ 4×4 met alle 16 aanwijzingen en 3 gegeven torens; ★★ 4×4 met minder aanwijzingen (minstens 8); ★★★ 5×5 (minstens 9 aanwijzingen). Een getal aan de rand zegt hoeveel torens je vanaf daar ziet.
+  - **Logigram**: ★ 3 kinderen en 1 soort (huisdier, trui of hobby); ★★ 3 kinderen en 2 soorten; ★★★ 4 kinderen en 2 soorten. Zinnen zoals "Liv of Saar zit op ⚽ voetbal." Evi vult een ✔/✘-raster in; bij een ✔ worden de rest van de rij en kolom vanzelf vaag ✘.
+  - **Nonogram**: getekende plaatjes (`PICTURES`): ★ 12 plaatjes van 5×5, ★★ 11 van ongeveer 7×7, ★★★ 10 tot 10×10. Elk plaatje is met alleen de getallen op te lossen (anders krijgt het een paar vakjes cadeau). Een plaatje komt pas terug als ze alle plaatjes van dat niveau gehad heeft (`settings.nonoSeen`). Opgelost: het plaatje krijgt kleur.
+- **Op slot** (`GAMES` in `kids.html`). Een puzzel gaat open als Evi genoeg sudoku's heeft opgelost, geteld met haar stickers (kerststickers tellen mee):
+  - nonogram: 10 sudoku's op ★★ of moeilijker;
+  - torenpuzzel: 10 sudoku's op ★★★;
+  - logigram: 10 sudoku's van 6×6 op ★★ of moeilijker.
+  - Als een puzzel opengaat, verschijnt één keer een feestje ("Er is iets nieuws open!"). In het ouderscherm kan elke puzzel op **Vanzelf**, **Nu al open** of **Op slot** (`settings.gameLocks`).
+- **Kiezen**: bovenaan de instellingen staat "Wat wil je spelen?" met een tegel per puzzel; een tegel op slot toont een balkje en "nog N". `body[data-mode]` bepaalt wat zichtbaar is (`.sudoku-only`, `.alt-only`).
+- **Spel**: de controller `Alt` (zoek op `// ---- andere puzzels`) met per puzzel een `Alt.UI.<spel>` (bouwen, tekenen, hulp, uitleg). De knoppen Help mij, Opnieuw en Nieuwe puzzel en het uiltje werken net als bij sudoku. Winnen loopt via dezelfde `award()` als sudoku: hartjes, sticker, plakken.
+- **Stickers**: negen eigen sets van 25 (`torens-*`, `logigram-*`, `nonogram-*`), met een eigen vorm per puzzel. Het boek heeft nu **delen** (`data-sec`): 4×4, 6×6 en een deel per open puzzel, elk met ★ ★★ ★★★.
+- Tests: `node test-puzzels.js`, `node tests/e2e/puzzels-check.js <map>` (hele verloop: slot, openen, oplossen, plakken, ouderscherm) en `node tests/e2e/puzzels-moeilijk-check.js <map>` (★★★ op 360 px en op een breed scherm).
 
 ## Beslissingen en waarom
 
@@ -123,4 +144,5 @@ Aangeboden, maar nog niet gevraagd of gedaan:
 - Evi's naam ook in de app gebruiken, bijvoorbeeld "Hallo Evi!" van het uiltje.
 - Andere plaatjessets, bijvoorbeeld paarden of zeedieren.
 - Opdrachten voorlezen voor als ze nog niet goed kan lezen.
+- Meer puzzels naast de drie nieuwe, bijvoorbeeld een kakuro voor kinderen of een schuifpuzzel.
 - Het ouderscherm heeft nog geen echte gegevens van Evi gezien. De drempels zijn getest met nagespeelde kinderen ("denker" 100%, "gokker" 6%). Zodra Bastiaan echte resultaten heeft, kun je de drempels en teksten bijstellen.

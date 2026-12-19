@@ -8,7 +8,7 @@ haalt dat weg, laat <title>, fonts en <style> staan en vervangt de onderlinge li
 Gebruik:  python3 tools/build_artifacts.py <uitvoermap>
 Daarna publiceren met de Artifact-tool (zie OVERDRACHT.md):
   <uitvoermap>/site/sudokumaker.html  + files {"sudoku.js": ...}
-  <uitvoermap>/kids/puzzelpret.html   + files {"sudoku.js": ..., "assets/kaft-evi.webp": ..., "assets/kaft-evi.jpg": ...}
+  <uitvoermap>/kids/puzzelpret.html   + files {"sudoku.js": ..., "puzzels.js": ..., "assets/kaft-evi.webp": ..., "assets/kaft-evi.jpg": ...}
 """
 import os, re, shutil, sys
 
@@ -42,6 +42,7 @@ def main():
           {'<a href="index.html">': '<a href="%s" target="_blank" rel="noopener">' % SUDOKUMAKER_URL})
     for sub in ('site', 'kids'):
         shutil.copy(os.path.join(ROOT, 'sudoku.js'), os.path.join(dest, sub, 'sudoku.js'))
+    shutil.copy(os.path.join(ROOT, 'puzzels.js'), os.path.join(dest, 'kids', 'puzzels.js'))
     os.makedirs(os.path.join(dest, 'kids', 'assets'), exist_ok=True)
     for f in ('kaft-evi.webp', 'kaft-evi.jpg'):
         shutil.copy(os.path.join(ROOT, 'assets', f), os.path.join(dest, 'kids', 'assets', f))

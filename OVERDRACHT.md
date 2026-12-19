@@ -32,11 +32,12 @@ Lees dit voordat je verder bouwt. `README.md` beschrijft het product voor gebrui
 De artifacts krijgen bij publiceren zelf een `<head>`/`<body>`-skelet. Daarom publiceer je niet de bestanden uit de repo, maar een gestripte kopie:
 
 1. `python3 tools/build_artifacts.py <scratchpad>/build`
-2. In een **nieuwe sessie** eerst de artifact lezen met de Artifact-tool (`action: "read"`, met de `url`). Een publicatie naar een artifact dat de sessie nog niet gelezen heeft, wordt geweigerd.
-3. Publiceren met `url` erbij:
-   - Puzzelpret: `file_path` = `<build>/kids/puzzelpret.html`, `files` = `{"sudoku.js": "<build>/kids/sudoku.js", "puzzels.js": "<build>/kids/puzzels.js"}`. De kaftplaatjes (`assets/kaft-evi.webp`/`.jpg`) staan er al en blijven staan; stuur ze alleen mee als ze veranderd zijn.
-   - Sudokumaker: `file_path` = `<build>/site/sudokumaker.html`, `files` = `{"sudoku.js": "<build>/site/sudoku.js"}`.
+2. Lees eerst de artifact (`get_artifact`/`read_artifact`/`list_files`) voor het actuele versienummer.
+3. Sinds december 2026 publiceer je met `publish_files`. Die wil een `index.html` die met `<!doctype html>` begint. Zet daarom de skeletregel van de live versie (de eerste regel van `read_artifact`: `<!doctype html><html><head>…</head><body>`) voor de gestripte pagina en `\n</body></html>\n` erachter, en sla dat op als `<build>/kids/index.html` of `<build>/site/index.html`. Zo kun je ook controleren of de live versie nog gelijk is aan de vorige build (zelfde sha256 als in `list_files`).
+   - Puzzelpret: `files` = `index.html`, `sudoku.js` en `puzzels.js` uit `<build>/kids/`. De kaftplaatjes (`assets/kaft-evi.webp`/`.jpg`) staan er al en blijven staan.
+   - Sudokumaker: `files` = `index.html` en `sudoku.js` uit `<build>/site/`.
 4. Geen `icon` meegeven bij bijwerken (de artifacts houden hun icoon: Puzzelpret "star", Sudokumaker "puzzle").
+5. Let op: `kids.html` mag niets op de `<body>`-tag zetten (geen attributen). Het script haalt de tag weg; zet zulke dingen met JavaScript.
 
 Het script vervangt de onderlinge links: in de repo linken de pagina's naar `index.html`/`kids.html`, online naar elkaars artifact-URL.
 

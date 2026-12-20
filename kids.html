@@ -150,18 +150,28 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
 /* --- sneeuw (kerstplaatjes): valt over alles heen, tikken gaan erdoorheen; onder de feest-lagen --- */
 .snow { position: fixed; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
-.snow span {
+.snow canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Een laagje sneeuw bovenop de kaarten en het speelbord (alleen bij kerst). */
+.kerst .card, .kerst .board { position: relative; }
+.kerst .card::before, .kerst .board::before {
+  content: "";
   position: absolute;
-  top: -1.5em;
-  color: #fff;
-  text-shadow: 0 0 2px #7fb2ec, 0 0 6px rgba(63, 169, 245, 0.6);
-  font-family: system-ui, sans-serif;
-  animation: snowfall linear infinite;
-}
-@keyframes snowfall {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(var(--sway, 20px), 55vh) rotate(180deg); }
-  100% { transform: translate(0, 110vh) rotate(360deg); }
+  left: 14px;
+  right: 14px;
+  top: -9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 22px 10px at 6% 62%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 30px 12px at 19% 52%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 24px 9px at 33% 64%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 34px 12px at 49% 50%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 26px 10px at 64% 60%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 32px 12px at 80% 52%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 22px 9px at 94% 62%, #fff 96%, transparent 100%),
+    linear-gradient(#fff, #fff) center 72% / 100% 7px no-repeat;
+  filter: drop-shadow(0 2px 1px rgb(127 178 236 / 0.45));
 }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 .bubble {
@@ -788,7 +798,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .mode .need { font-size: 0.75rem; font-weight: 500; }
 .mode.fresh { animation: fresh 0.9s ease-in-out 3; }
 @keyframes fresh { 50% { transform: scale(1.08); box-shadow: 0 0 0 4px var(--sun); } }
-/* Zonder data-mode (online haalt het build-script de <body>-tag weg) is het sudoku. */
+/* Zonder data-mode (online haalt het build-script de body-tag weg) is het sudoku. */
 body[data-mode]:not([data-mode="sudoku"]) .sudoku-only { display: none !important; }
 body:not([data-mode]) .alt-only, body[data-mode="sudoku"] .alt-only { display: none !important; }
 body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: minmax(0, 1fr); }
@@ -1352,20 +1362,107 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       : '<span class="sym">' + t.symbols[v - 1] + '</span>';
   }
   function symText(v) { return theme().symbols[v - 1]; }
-  // Kerstplaatjes: sneeuw op de achtergrond en een kerstmuts voor het uiltje.
+  // Kerstplaatjes: sneeuw (canvas, met diepte) en een kerstmuts voor het uiltje.
+  let snowRun = null;
   function applySeason() {
     const on = settings.theme === 'kerst';
     document.body.classList.toggle('kerst', on);
-    const snow = $('snow');
-    if (!on) { snow.innerHTML = ''; return; }
-    if (snow.childElementCount) return;
-    let html = '';
-    for (let k = 0; k < 28; k++) {
-      const size = 0.7 + Math.random() * 1.1;
-      html += '<span style="left: ' + (Math.random() * 100).toFixed(1) + '%; font-size: ' + size.toFixed(2) + 'rem; opacity: ' + (0.55 + Math.random() * 0.45).toFixed(2) +
-        '; --sway: ' + Math.round(Math.random() * 60 - 30) + 'px; animation-duration: ' + (9 + Math.random() * 10).toFixed(1) + 's; animation-delay: -' + (Math.random() * 18).toFixed(1) + 's">' + (k % 3 ? '❄' : '•') + '</span>';
+    if (!on || reduceMotion()) { if (snowRun) snowRun.stop(); return; }
+    if (!snowRun) startSnow();
+  }
+  function startSnow() {
+    const box = $('snow');
+    box.innerHTML = '<canvas></canvas>';
+    const cv = box.firstChild;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let W = 0, H = 0, flakes = [], running = true, last = performance.now(), raf = 0;
+    function makeFlake(anywhere) {
+      const layer = Math.random();
+      const depth = layer < 0.55 ? 0 : layer < 0.88 ? 1 : 2; // ver, midden, dichtbij
+      const r = [1.2 + Math.random() * 1.1, 2.3 + Math.random() * 1.4, 3.8 + Math.random() * 2.2][depth];
+      return {
+        x: Math.random() * W,
+        y: anywhere ? Math.random() * H : -10 - Math.random() * 40,
+        r: r,
+        vy: [18, 32, 55][depth] * (0.8 + Math.random() * 0.4),
+        sway: 8 + Math.random() * 18,
+        freq: 0.4 + Math.random() * 0.7,
+        ph: Math.random() * Math.PI * 2,
+        a: [0.65, 0.85, 0.95][depth],
+        crystal: depth === 2 && Math.random() < 0.45,
+        rot: Math.random() * Math.PI,
+      };
     }
-    snow.innerHTML = html;
+    function resize() {
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const want = Math.min(150, Math.round(W * H / 7000));
+      while (flakes.length < want) flakes.push(makeFlake(true));
+      flakes.length = want;
+    }
+    function drawFlake(f, x) {
+      ctx.globalAlpha = f.a;
+      if (f.crystal) {
+        ctx.save();
+        ctx.translate(x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = 'rgba(90, 150, 220, 0.75)';
+        ctx.shadowBlur = 3;
+        for (let k = 0; k < 3; k++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath(); ctx.moveTo(-f.r * 1.5, 0); ctx.lineTo(f.r * 1.5, 0); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+      const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r);
+      g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      g.addColorStop(0.65, 'rgba(255, 255, 255, 0.95)');
+      g.addColorStop(1, 'rgba(170, 205, 245, 0.55)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      const t = now / 1000;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.vy * dt;
+        f.rot += dt * 0.6;
+        if (f.y - f.r > H) { flakes[i] = makeFlake(false); continue; }
+        let x = f.x + Math.sin(t * f.freq + f.ph) * f.sway;
+        if (x < -10) f.x += W + 20; else if (x > W + 10) f.x -= W + 20;
+        drawFlake(f, x);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    function onVis() {
+      if (document.hidden) { cancelAnimationFrame(raf); }
+      else if (running) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', onVis);
+    raf = requestAnimationFrame(frame);
+    snowRun = {
+      stop: function () {
+        running = false;
+        cancelAnimationFrame(raf);
+        window.removeEventListener('resize', resize);
+        document.removeEventListener('visibilitychange', onVis);
+        box.innerHTML = '';
+        snowRun = null;
+      },
+    };
   }
   // Kersttijd: 1 december t/m 6 januari (Driekoningen). Daarbuiten is het kerstthema verborgen.
   function isKerstSeason() { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); }

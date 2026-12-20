@@ -19,8 +19,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def strip(src, out, links):
     s = open(os.path.join(ROOT, src), encoding='utf-8').read()
-    head = re.search(r'<head>(.*?)</head>', s, re.S).group(1)
-    body = re.search(r'<body>(.*?)</body>', s, re.S).group(1)
+    # Precies één <head>…</head> gevolgd door de echte <body>; tekst als "<body>" in een CSS-opmerking telt niet mee.
+    m = re.search(r'<head>(.*)</head>\s*<body[^>]*>(.*)</body>\s*</html>\s*$', s, re.S)
+    if not m:
+        sys.exit('Geen <head>/<body> gevonden in %s' % src)
+    head, body = m.group(1), m.group(2)
+    if '</head>' in head or '<body' in body[:200] or not body.lstrip().startswith('<'):
+        sys.exit('Vreemde opbouw in %s: controleer <head> en <body>' % src)
+    if head.count('<style>') != head.count('</style>') or '</style>' in body:
+        sys.exit('<style> in %s klopt niet na het strippen' % src)
     head = re.sub(r'<meta charset[^>]*>\s*', '', head)
     head = re.sub(r'<meta name="viewport"[^>]*>\s*', '', head)
     for a, b in links.items():

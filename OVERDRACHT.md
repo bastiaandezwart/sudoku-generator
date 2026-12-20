@@ -38,6 +38,8 @@ De artifacts krijgen bij publiceren zelf een `<head>`/`<body>`-skelet. Daarom pu
    - Sudokumaker: `files` = `index.html` en `sudoku.js` uit `<build>/site/`.
 4. Geen `icon` meegeven bij bijwerken (de artifacts houden hun icoon: Puzzelpret "star", Sudokumaker "puzzle").
 5. Let op: `kids.html` mag niets op de `<body>`-tag zetten (geen attributen). Het script haalt de tag weg; zet zulke dingen met JavaScript.
+6. Controleer altijd de bovenkant van de gebouwde pagina in de browser. In december 2026 stond er twee versies lang CSS als tekst bovenaan Puzzelpret, omdat een CSS-opmerking het woord met de body-tag bevatte. Het script zoekt nu de echte `</head>`+`<body>` en stopt als de opbouw niet klopt.
+7. Bastiaan (of Claude via een opmerking op de artifact) kan de online versie ook rechtstreeks aanpassen. Kijk daarom voor elke publicatie of de live versie nog gelijk is aan je vorige build. Is die anders, neem de wijzigingen dan eerst over in de repo. Zo is de canvas-sneeuw van 20 december in de repo gekomen.
 
 Het script vervangt de onderlinge links: in de repo linken de pagina's naar `index.html`/`kids.html`, online naar elkaars artifact-URL.
 
@@ -66,7 +68,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 10. **Start:** `boot()` en `window.claude.hot` voor live updates in de viewer.
 
 ### Kerstthema (december 2026)
-- Thema `kerst`: 🎄 🎅 ⛄ 🔔 🎁 🦌. `applySeason()` zet dan `body.kerst`: sneeuwvlokken in `#snow` (vóór de inhoud, `pointer-events: none`, onder de feest-lagen; uit bij "minder beweging") en een kerstmuts (SVG `.owl .hat`) op het uiltje.
+- Thema `kerst`: 🎄 🎅 ⛄ 🔔 🎁 🦌. `applySeason()` zet dan `body.kerst`: sneeuw op een canvas in `#snow` met vlokken op drie dieptes (`startSnow`, stopt als het tabblad verborgen is; vóór de inhoud, `pointer-events: none`, onder de feest-lagen; uit bij "minder beweging"), een laagje sneeuw op de kaarten en het speelbord (`.kerst .card::before`) en een kerstmuts (SVG `.owl .hat`) op het uiltje.
 - Bij kerst: winnen speelt `sounds.jingle()` (begin van Jingle Bells, publiek domein) en het uiltje zegt "Ho ho ho, opgelost!"; extra aanmoedigingen in `KERST_CHEERS`.
 - **Alleen in de kersttijd** (`isKerstSeason()`: 1 december t/m 6 januari, Driekoningen). Daarbuiten is de knop Kerst weg en valt een opgeslagen thema `kerst` terug op `dieren`. Volgend jaar in december komt alles vanzelf terug. Zo besloten door Bastiaan ("na kerst verbergen").
 - De kerstbladzijde (`pagesNow()`) is er in de kersttijd, en daarna alleen als er al kerststickers zijn: verdiende stickers verdwijnen nooit.

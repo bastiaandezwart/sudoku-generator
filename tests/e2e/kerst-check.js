@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   await p.click('#ask-kerst'); await p.waitForTimeout(600);
   console.log('na Ja, kerst!:', await p.textContent('#bubble'));
   console.log('body.kerst:', await p.evaluate(() => document.body.classList.contains('kerst')),
-    '| vlokken:', await p.locator('#snow span').count(),
+    '| vlokken:', await p.locator('#snow canvas').count(),
     '| muts zichtbaar:', await p.isVisible('.owl .hat'),
     '| palet:', (await p.locator('.pick').allTextContents()).join(' '));
   const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('puzzelpret:v1')).settings.theme);
@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
   await p.waitForSelector('#book-after:not([hidden])', { timeout: 9000 });
   // terug naar dieren: geen sneeuw en geen muts
   await p.click('#theme-dieren'); await p.waitForTimeout(300);
-  console.log('dieren: kerst =', await p.evaluate(() => document.body.classList.contains('kerst')), '| vlokken:', await p.locator('#snow span').count(), '| muts:', await p.isVisible('.owl .hat'));
+  console.log('dieren: kerst =', await p.evaluate(() => document.body.classList.contains('kerst')), '| vlokken:', await p.locator('#snow canvas').count(), '| muts:', await p.isVisible('.owl .hat'));
   // breed scherm
   await p.click('#theme-kerst'); await p.setViewportSize({ width: 1100, height: 900 }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(800);
   await p.screenshot({ path: out + '/kerst-2-breed.png' });

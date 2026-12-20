@@ -67,6 +67,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 
 ### Kerstthema (december 2026)
 - Thema `kerst`: 🎄 🎅 ⛄ 🔔 🎁 🦌. `applySeason()` zet dan `body.kerst`: sneeuwvlokken in `#snow` (vóór de inhoud, `pointer-events: none`, onder de feest-lagen; uit bij "minder beweging") en een kerstmuts (SVG `.owl .hat`) op het uiltje.
+- Sneeuw bij kerst: een canvas (`startSnow`, ± 1 vlok per 7000 px², max. 150) met drie diepten en enkele kristallen, plus een sneeuwlaagje (`::before`) op `.card` en `.board`. Stopt als de pagina verborgen is; bij "minder beweging" geen sneeuw. Vervangt de oude ❄/•-tekentjes (Bastiaan vond die niet goed, opmerking op de artifact van 20 dec).
 - Bij kerst: winnen speelt `sounds.jingle()` (begin van Jingle Bells, publiek domein) en het uiltje zegt "Ho ho ho, opgelost!"; extra aanmoedigingen in `KERST_CHEERS`.
 - **Alleen in de kersttijd** (`isKerstSeason()`: 1 december t/m 6 januari, Driekoningen). Daarbuiten is de knop Kerst weg en valt een opgeslagen thema `kerst` terug op `dieren`. Volgend jaar in december komt alles vanzelf terug. Zo besloten door Bastiaan ("na kerst verbergen").
 - De kerstbladzijde (`pagesNow()`) is er in de kersttijd, en daarna alleen als er al kerststickers zijn: verdiende stickers verdwijnen nooit.

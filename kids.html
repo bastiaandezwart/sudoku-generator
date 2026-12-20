@@ -533,7 +533,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 @keyframes wave { to { transform: skewY(-10deg) scaleX(0.88); } }
 .cv-heart { transform-box: fill-box; transform-origin: center; animation: float 3s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-5px); } }
-.page-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-weight: 700; font-size: 1.15rem; }
+.page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 14px; font-weight: 700; font-size: 1.15rem; }
+.page-head .lvl-name, .page-head .tally, .page-head .full-chip { white-space: nowrap; }
 .page-head .lvl-stars { color: var(--lvl); letter-spacing: 0.03em; }
 .size-chip { align-self: center; font-size: 0.75rem; font-weight: 700; color: #fff; background: var(--lilac); border-radius: 8px; padding: 1px 7px; }
 .page.size-6 .slot { border-radius: 28%; }
@@ -2016,7 +2017,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       html += '<div class="page lvl-' + level + (GAMES[sec] ? ' game-' + sec : sec ? ' size-' + sec : '') + '" data-page="' + (idx + 1) + '">' +
         '<p class="page-head">' + (key === 'kerst' ? '<span class="lvl-stars" aria-hidden="true">🎄</span> Kerst'
           : (GAMES[sec] ? '<span class="size-chip game-chip"><span class="e" aria-hidden="true">' + GAMES[sec].icon + '</span> ' + GAMES[sec].name + '</span>' : '<span class="size-chip">' + sec + '×' + sec + '</span>') +
-            '<span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level]) +
+            '<span class="lvl-name"><span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level] + '</span>') +
         '<span class="tally">' + ownedCount(key) + ' van de ' + pool.length + '</span>' +
         (ownedCount(key) === pool.length ? '<button class="full-chip" type="button" data-key="' + key + '" aria-label="Bladzijde vol! Feest nog eens afspelen">🏆 Vol!</button>' : '') +
         '</p><div class="slots">';

@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
   console.log('na ★:', await p.textContent('#page-label'));
   await p.click('.book-tab[data-level="kerst"]'); await p.waitForTimeout(1300);
   console.log('na 🎄:', await p.textContent('#page-label'), '| maatknoppen aan:', await p.locator('#book-sizes button[aria-pressed="true"]').count());
-  await p.click('#book-sizes button[data-size="6"]'); await p.waitForTimeout(1500);
+  await p.click('#book-sizes button[data-sec="6"]'); await p.waitForTimeout(1500);
   console.log('6×6 vanaf kerst:', await p.textContent('#page-label'));
   await p.click('.book-tab[data-level="kerst"]'); await p.waitForTimeout(1500);
   await p.click('.book-tab[data-level="gemiddeld"]'); await p.waitForTimeout(1500);

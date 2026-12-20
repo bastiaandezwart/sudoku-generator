@@ -28,7 +28,8 @@ Open `kids.html` voor een versie voor kinderen van 5 tot 8 jaar:
 - Elke grootte en elk niveau heeft een eigen set van 25 stickers. De kleur en de sterren tonen het niveau (groen ★, blauw ★★, goud ★★★), de vorm toont de grootte: 4×4-stickers zijn rond, 6×6-stickers vierkant met ronde hoeken. Je krijgt pas een sticker dubbel als je de hele set hebt.
 - Speel je met de **kerstplaatjes**, dan verdien je kerststickers (een eigen set van 25, rood gestippeld met een ❄). Die komen op de kerstbladzijde achter in het boek, met het tabblad 🎄.
 - De kaft is een eigen plaatje (`assets/kaft-evi.webp`, met `kaft-evi.jpg` als reserve). Laadt het niet, dan verschijnt een getekende kaft.
-- Het stickerboek is een boekje met een kaft en zeven bladzijden: 4×4 en 6×6, elk met ★, ★★ en ★★★, en een kerstbladzijde. Met het knopje 4×4 | 6×6 wissel je van deel. Je bladert met de pijltjes, de tabbladen of door te vegen. Op elk plekje zie je vaag de schaduw van de sticker die daar hoort. Na het oplossen tik je op **Plak in mijn boek!**: het boekje bladert naar de goede bladzijde en de sticker vliegt naar zijn plekje.
+- Het stickerboek is een boekje met een kaft en zeven bladzijden: 4×4 en 6×6, elk met ★, ★★ en ★★★, en een kerstbladzijde. Met de knopjes 4×4 | 6×6 wissel je van deel; als een andere puzzel open is, komt daar een knopje bij met zijn eigen drie bladzijden. Je bladert met de pijltjes, de tabbladen of door te vegen. Op elk plekje zie je vaag de schaduw van de sticker die daar hoort. Na het oplossen tik je op **Plak in mijn boek!**: het boekje bladert naar de goede bladzijde en de sticker vliegt naar zijn plekje.
+- **Meer puzzels**: naast sudoku zijn er een **nonogram** (kleur vakjes tot er een plaatje verschijnt), een **torenpuzzel** (zet torens zo dat je vanaf de rand het goede aantal ziet) en een **logigram** (ontdek met aanwijzingen wie wat heeft). Ze zitten op slot: het nonogram gaat open na 10 sudoku's op ★★ of moeilijker, de torenpuzzel na 10 op ★★★ en het logigram na 10 sudoku's van 6×6 op ★★ of moeilijker. Elke puzzel heeft drie niveaus en eigen stickerbladzijden. Speelt Evi een puzzel vrij, dan volgt een groot feest: het slotje springt open, vuurwerk, confetti en "EVI, JE HEBT HET VERDIEND!". In het ouderscherm kun je een puzzel ook meteen openzetten of op slot houden, en het feest alvast bekijken.
 - Geen timer. Het geluid en het meteen tonen van fouten kun je uitzetten. In het ouderscherm kun je "Fouten meteen laten zien" vastzetten op altijd aan of altijd uit; Evi ziet dan een knopje met een slotje.
 
 ### Voor ouders: weet ze het of gokt ze?
@@ -82,6 +83,7 @@ console.log(Sudoku.toText(p.puzzle, 9));
 
 ```sh
 node test.js
+node test-puzzels.js
 ```
 
-De tests controleren 180 puzzels: elke puzzel moet uniek oplosbaar en geldig zijn, de niveaus moeten kloppen en dezelfde code moet dezelfde puzzel geven.
+De tests controleren 180 puzzels: elke puzzel moet uniek oplosbaar en geldig zijn, de niveaus moeten kloppen en dezelfde code moet dezelfde puzzel geven. `test-puzzels.js` doet hetzelfde voor 246 nonogrammen, torenpuzzels en logigrammen: uniek, en op te lossen zonder te gokken.

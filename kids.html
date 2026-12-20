@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puzzelpret</title>
-<meta name="claude:search" content="Kindersudoku met plaatjes in plaats van cijfers, 4x4 en 6x6 in drie niveaus. Een uiltje helpt, opgeloste puzzels leveren stickers op voor een bladerbaar stickerboek. Thema's met dieren, fruit, sprookjes, kerst en cijfers, met sneeuw en een kerstmuts in het kerstthema.">
+<meta name="claude:search" content="Kindersudoku met plaatjes in plaats van cijfers, 4x4 en 6x6 in drie niveaus, plus torenpuzzel, logigram en nonogram die je vrijspeelt met sudoku's. Een uiltje helpt, opgeloste puzzels leveren stickers op voor een bladerbaar stickerboek. Thema's met dieren, fruit, sprookjes, kerst en cijfers, met sneeuw en een kerstmuts in het kerstthema.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,18 +150,28 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
 /* --- sneeuw (kerstplaatjes): valt over alles heen, tikken gaan erdoorheen; onder de feest-lagen --- */
 .snow { position: fixed; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
-.snow span {
+.snow canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Een laagje sneeuw bovenop de kaarten en het speelbord (alleen bij kerst). */
+.kerst .card, .kerst .board { position: relative; }
+.kerst .card::before, .kerst .board::before {
+  content: "";
   position: absolute;
-  top: -1.5em;
-  color: #fff;
-  text-shadow: 0 0 2px #7fb2ec, 0 0 6px rgba(63, 169, 245, 0.6);
-  font-family: system-ui, sans-serif;
-  animation: snowfall linear infinite;
-}
-@keyframes snowfall {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(var(--sway, 20px), 55vh) rotate(180deg); }
-  100% { transform: translate(0, 110vh) rotate(360deg); }
+  left: 14px;
+  right: 14px;
+  top: -9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 22px 10px at 6% 62%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 30px 12px at 19% 52%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 24px 9px at 33% 64%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 34px 12px at 49% 50%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 26px 10px at 64% 60%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 32px 12px at 80% 52%, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 22px 9px at 94% 62%, #fff 96%, transparent 100%),
+    linear-gradient(#fff, #fff) center 72% / 100% 7px no-repeat;
+  filter: drop-shadow(0 2px 1px rgb(127 178 236 / 0.45));
 }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 .bubble {
@@ -533,7 +543,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 @keyframes wave { to { transform: skewY(-10deg) scaleX(0.88); } }
 .cv-heart { transform-box: fill-box; transform-origin: center; animation: float 3s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-5px); } }
-.page-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-weight: 700; font-size: 1.15rem; }
+.page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 14px; font-weight: 700; font-size: 1.15rem; }
+.page-head .lvl-name, .page-head .tally, .page-head .full-chip { white-space: nowrap; }
 .page-head .lvl-stars { color: var(--lvl); letter-spacing: 0.03em; }
 .size-chip { align-self: center; font-size: 0.75rem; font-weight: 700; color: #fff; background: var(--lilac); border-radius: 8px; padding: 1px 7px; }
 .page.size-6 .slot { border-radius: 28%; }
@@ -771,6 +782,154 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .danger-link { border: 0; background: none; color: var(--red); text-decoration: underline; font-size: 0.85rem; padding: 4px 0; justify-self: start; }
 .danger-link.armed { font-weight: 700; }
 
+
+/* --- puzzels kiezen (sudoku, nonogram, torens, logigram) --- */
+.modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 460px) { .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mode { position: relative; border: 3px solid transparent; background: var(--lilac-soft); border-radius: 16px; padding: 8px 6px 9px; display: grid; justify-items: center; align-content: start; gap: 3px; font-weight: 600; font-size: 0.95rem; line-height: 1.15; min-width: 0; transition: transform 0.12s; }
+.mode:hover { transform: translateY(-2px); }
+.mode .ico { font-family: var(--emoji); font-size: 1.7rem; line-height: 1.1; }
+.mode[aria-pressed="true"] { border-color: var(--pink); background: var(--pink-soft); }
+.mode.locked { background: #f3f0f9; color: var(--muted); border: 3px dashed rgb(143 108 255 / 0.3); }
+.mode.locked .ico { filter: grayscale(1); opacity: 0.4; }
+.mode .lock { position: absolute; top: 3px; right: 5px; font-family: var(--emoji); font-size: 0.95rem; }
+.mode .prog { width: 78%; height: 7px; border-radius: 4px; background: #e3ddf0; overflow: hidden; margin-top: 2px; }
+.mode .prog i { display: block; height: 100%; border-radius: 4px; background: var(--mint); }
+.mode .need { font-size: 0.75rem; font-weight: 500; }
+.mode.fresh { animation: fresh 0.9s ease-in-out 3; }
+@keyframes fresh { 50% { transform: scale(1.08); box-shadow: 0 0 0 4px var(--sun); } }
+/* Zonder data-mode (online haalt het build-script de body-tag weg) is het sudoku. */
+body[data-mode]:not([data-mode="sudoku"]) .sudoku-only { display: none !important; }
+body:not([data-mode]) .alt-only, body[data-mode="sudoku"] .alt-only { display: none !important; }
+body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: minmax(0, 1fr); }
+.alt-area { display: grid; gap: 14px; min-width: 0; }
+.alt-area.deal .tw-board, .alt-area.deal .ng, .alt-area.deal .lg-grid, .alt-area.deal .lg-clues { animation: deal 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.howto { background: rgb(255 255 255 / 0.75); border-radius: 18px; padding: 10px 14px; font-size: 0.95rem; }
+.howto summary { cursor: pointer; font-weight: 600; }
+.howto > div { display: grid; gap: 8px; margin-top: 8px; }
+.howto p { margin: 0; }
+.tool-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.tool { border: 3px solid transparent; border-radius: 14px; padding: 8px 16px; background: var(--surface); box-shadow: var(--shadow); font-weight: 600; font-size: 1rem; display: inline-flex; gap: 8px; align-items: center; }
+.tool[aria-pressed="true"] { border-color: var(--pink); background: var(--pink-soft); }
+.tool .sw { width: 18px; height: 18px; border-radius: 4px; background: #5b4a8a; display: inline-block; }
+.tool .mk { font-weight: 700; font-size: 1.15rem; line-height: 1; }
+
+/* --- torenpuzzel --- */
+.tw-shell { container-type: inline-size; width: 100%; max-width: 520px; justify-self: center; }
+.tw-board { display: grid; grid-template-columns: 0.7fr repeat(var(--n), minmax(0, 1fr)) 0.7fr; gap: 5px; padding: 8px; background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); touch-action: manipulation; }
+.tw-cell { aspect-ratio: 1; min-width: 0; padding: 0 0 6%; border: 3px solid transparent; border-radius: 12px; background: var(--sky-soft); display: grid; place-items: end center; position: relative; }
+.tw-cell.empty { border: 3px dashed rgb(63 169 245 / 0.35); background: #f3f9ff; }
+.tw-cell.given { background: #b9dbf7; cursor: default; box-shadow: inset 0 -4px 0 rgb(63 169 245 / 0.25); }
+.tw-cell.same { background: var(--sun-soft); }
+.tw-cell.selected { border: 3px solid var(--pink); background: var(--pink-soft); }
+.tw-cell.wrong { border: 3px solid var(--red); background: var(--red-soft); }
+.tw-cell.flash { animation: flash 0.9s ease-in-out 2; }
+.tw-cell.placed .tower { animation: grow 0.3s ease-out; transform-origin: bottom; }
+.tw-cell.hinted::after { content: "✦"; position: absolute; top: 2px; right: 5px; font-size: 0.8rem; color: var(--sun); }
+@keyframes grow { from { transform: scaleY(0.2); } to { transform: none; } }
+.tower { --tc: #22b48f; position: relative; display: block; width: 50%; height: calc(var(--h) / var(--n) * 72%); border-radius: 6px 6px 2px 2px; background: repeating-linear-gradient(to top, var(--tc) 0, var(--tc) calc(100% / var(--h) - 2px), rgb(255 255 255 / 0.85) calc(100% / var(--h) - 2px), rgb(255 255 255 / 0.85) calc(100% / var(--h))); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12); }
+.tower b { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: max(0.75rem, calc(100cqw / (var(--n) + 1.4) * 0.24)); line-height: 1.15; color: var(--tc); filter: brightness(0.82); }
+.tower.t2 { --tc: #3fa9f5; } .tower.t3 { --tc: #8f6cff; } .tower.t4 { --tc: #ff4f9a; } .tower.t5 { --tc: #f08a00; }
+.tw-pick { place-items: end center; padding-bottom: 12%; }
+.tw-pick .tower { height: calc(var(--h) / var(--n) * 60%); }
+.tw-pick .tower b { font-size: 0.9rem; }
+.tw-clue { border: 0; padding: 0; background: none; min-width: 0; display: grid; place-items: center; font-weight: 700; font-size: calc(100cqw / (var(--n) + 1.4) * 0.34); color: var(--ink); }
+.tw-clue b { display: grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--sun-soft); box-shadow: 0 2px 0 rgb(58 43 92 / 0.12); }
+.tw-clue.ok b { background: var(--mint-soft); color: #137a5c; }
+.tw-clue.bad b { background: var(--red-soft); color: var(--red); }
+.tw-clue.done b { opacity: 0.35; text-decoration: line-through; }
+.tw-example { display: flex; align-items: flex-end; gap: 6px; --n: 4; }
+.tw-eye { font-weight: 700; align-self: center; white-space: nowrap; }
+.tw-eye span { font-family: var(--emoji); }
+.tw-ex-cell { width: 46px; height: 46px; border-radius: 10px; background: var(--sky-soft); display: grid; place-items: end center; padding-bottom: 4px; }
+.tw-ex-cell.seen { box-shadow: 0 0 0 3px var(--sun); }
+.tw-ex-cell .tower b { font-size: 0.8rem; }
+
+/* --- logigram --- */
+.lg { display: grid; gap: 14px; min-width: 0; }
+.lg-clues { background: var(--surface); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); }
+.lg-head { margin: 0 0 8px; font-weight: 700; font-size: 1.1rem; }
+.lg-head span { font-family: var(--emoji); }
+.lg-clues ol { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; }
+.lg-clue { vertical-align: top; border: 0; background: none; padding: 2px 0; text-align: left; font-size: 1.05rem; font-weight: 500; line-height: 1.35; color: var(--ink); }
+.lg-clue.done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--pink); text-decoration-thickness: 2px; }
+.lg-tip { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
+.lg-tip.center { text-align: center; margin: 0; }
+.lg-grid { background: var(--surface); border-radius: 22px; padding: 10px 8px 12px; box-shadow: var(--shadow); overflow-x: auto; }
+.lg-grid table { border-collapse: separate; border-spacing: 5px; margin: 0 auto; }
+.lg-grid caption { font-weight: 700; text-align: left; padding: 0 6px 2px; }
+.lg-grid th { font-weight: 600; font-size: 0.95rem; }
+.lg-grid thead th { vertical-align: bottom; text-align: center; min-width: 52px; }
+.lg-grid thead th small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+.lg-ico { font-family: var(--emoji); font-size: 1.6rem; line-height: 1.1; display: block; }
+.lg-grid tbody th { text-align: right; padding-right: 4px; white-space: nowrap; }
+.lg-cell { width: 52px; height: 52px; border: 3px dashed rgb(143 108 255 / 0.3); border-radius: 12px; background: var(--bg); font-size: 1.5rem; font-weight: 700; line-height: 1; padding: 0; color: var(--ink); }
+.lg-cell.no { border-style: solid; border-color: transparent; background: #f3f0f9; color: #a99fc6; }
+.lg-cell.auto { border-color: transparent; background: #f8f6fc; color: #d9d3e8; font-size: 1.2rem; }
+.lg-cell.yes { border: 3px solid var(--mint); background: var(--mint-soft); color: #137a5c; }
+.lg-cell.wrong { border: 3px solid var(--red); background: var(--red-soft); color: var(--red); }
+.lg-cell.hinted { box-shadow: 0 0 0 3px var(--sun); }
+.lg-cell.placed { animation: pop 0.28s ease-out; }
+@media (max-width: 400px) { .lg-cell { width: 44px; height: 44px; } .lg-grid thead th { min-width: 44px; } }
+
+/* --- nonogram --- */
+.ng-shell { container-type: inline-size; width: 100%; max-width: 520px; justify-self: center; }
+.ng { --fill: #5b4a8a; display: grid; grid-template-columns: max-content repeat(var(--cols), minmax(0, 1fr)); gap: 2px; padding: 10px; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); touch-action: none; user-select: none; -webkit-user-select: none; }
+.ng-cc { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1px; padding-bottom: 4px; font-weight: 700; font-size: clamp(0.7rem, 3.4cqw, 1.05rem); line-height: 1.1; }
+.ng-rc { display: flex; justify-content: flex-end; align-items: center; gap: 0.45em; padding-right: 6px; font-weight: 700; font-size: clamp(0.7rem, 3.4cqw, 1.05rem); }
+.ng-cc.done, .ng-rc.done { color: #c3bad9; }
+.ng-cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: #f1edf9; display: grid; place-items: center; font-size: clamp(0.6rem, 3cqw, 1.1rem); color: #a89cc8; font-weight: 700; touch-action: none; }
+.ng-cell.l5 { border-left: 2px solid #b9addb; } .ng-cell.t5 { border-top: 2px solid #b9addb; }
+.ng-cell.f { background: var(--fill); }
+.ng-cell.x::before { content: "✘"; }
+.ng-cell.given, .ng-cell.hinted { box-shadow: inset 0 0 0 2px var(--sun); }
+.ng-cell.wrong { background: var(--red-soft); box-shadow: inset 0 0 0 2px var(--red); color: var(--red); }
+.ng-cell.f.wrong { background: var(--red); }
+.ng.won .ng-cell { transition: background 0.6s, color 0.6s; }
+.ng.won .ng-cell.f { background: var(--pic); box-shadow: none; }
+.ng.won .ng-cell:not(.f) { background: transparent; color: transparent; box-shadow: none; }
+.ng.won .ng-cc, .ng.won .ng-rc { opacity: 0.35; }
+
+/* --- nieuwe puzzel vrijgespeeld --- */
+/* Vrijgespeeld: net zo groot als een volle bladzijde. Eerst rammelt het slot, dan springt het open en volgt het feest. */
+.mega.unlock { place-items: start center; overflow-y: auto; outline: none; }
+.mega.unlock .mega-card { margin-block: auto; gap: 10px; }
+.unlock-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.unlock-icon { position: relative; font-family: var(--emoji); font-size: clamp(4rem, 20vw, 6.5rem); line-height: 1; margin-top: 8px; filter: drop-shadow(0 6px 14px rgb(255 200 40 / 0.6)); }
+#unlock-icon { display: inline-block; filter: grayscale(1) brightness(0.75); transition: filter 0.4s; }
+.unlock-lock { position: absolute; right: -0.4em; top: -0.2em; font-size: 0.55em; animation: lock-rattle 0.18s ease-in-out infinite alternate; }
+.unlock.opened #unlock-icon { filter: none; animation: icon-burst 0.7s cubic-bezier(0.3, 1.6, 0.5, 1), trophy 1.2s ease-in-out 0.7s infinite alternate; }
+.unlock.opened .unlock-lock { animation: lock-fly 1.1s ease-in forwards; }
+@keyframes lock-rattle { from { transform: rotate(-16deg); } to { transform: rotate(16deg) translateY(-2px); } }
+@keyframes lock-fly { 0% { transform: scale(1.5); } 30% { transform: scale(1.7) rotate(-12deg); opacity: 1; } 100% { transform: translate(1.4em, -2.6em) rotate(70deg) scale(0.6); opacity: 0; } }
+@keyframes icon-burst { from { transform: scale(0.3) rotate(-20deg); } to { transform: none; } }
+.unlock:not(.opened) .unlock-icon { font-size: clamp(7rem, 38vw, 11rem); }
+.unlock-icon { transition: font-size 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.unlock:not(.opened) :is(.reveal, .big-btn, .link-btn) { display: none; }
+.unlock.opened :is(.reveal, .big-btn, .link-btn) { animation: reveal-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.unlock.opened .mega-sub { animation-delay: 0.15s; }
+.unlock.opened .big-btn { animation-delay: 0.5s; }
+.unlock.opened .link-btn { animation-delay: 0.6s; }
+@keyframes reveal-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.unlock .link-btn { color: #e6dcff; font-size: 1.05rem; }
+
+/* --- stickerboek: bladzijden van de andere puzzels --- */
+.size-chip.game-chip { background: var(--pink); white-space: nowrap; }
+.size-chip .e, .book-sizes .sec-ico { font-family: var(--emoji); }
+.book-sizes { flex-wrap: wrap; }
+.sticker.game-torens, .page.game-torens .slot { border-radius: 42% 42% 14% 14%; }
+.sticker.game-logigram, .page.game-logigram .slot { border-radius: 50% 50% 50% 16%; }
+.sticker.game-nonogram, .page.game-nonogram .slot { border-radius: 14%; }
+.page.game-torens { background: radial-gradient(circle, rgb(63 169 245 / 0.15) 1.2px, transparent 1.7px) 0 0 / 18px 18px, #f9fcff; }
+.page.game-logigram { background: radial-gradient(circle, rgb(255 79 154 / 0.13) 1.2px, transparent 1.7px) 0 0 / 18px 18px, #fffafd; }
+.page.game-nonogram { background: linear-gradient(rgb(143 108 255 / 0.08) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgb(143 108 255 / 0.08) 1px, transparent 1px) 0 0 / 16px 16px, #fff; }
+.game-locks { margin-top: 16px; }
+.game-lock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg); min-width: 0; }
+.game-lock label { font-weight: 600; min-width: 9em; }
+.game-lock label span { font-family: var(--emoji); }
+.game-lock select { font: inherit; font-size: 0.9rem; padding: 6px 8px; border-radius: 10px; border: 2px solid #d9cff5; background: var(--surface); color: var(--ink); max-width: 100%; }
+.game-lock small { flex-basis: 100%; font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -786,16 +945,20 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 <div class="wrap">
   <header>
     <h1 aria-label="Puzzelpret"><span>P</span><span>u</span><span>z</span><span>z</span><span>e</span><span>l</span><span>p</span><span>r</span><span>e</span><span>t</span></h1>
-    <p class="rule">Elk plaatje mag maar één keer in elke rij, elke kolom en elk vak.</p>
+    <p class="rule" id="rule">Elk plaatje mag maar één keer in elke rij, elke kolom en elk vak.</p>
   </header>
 
   <section class="card settings" aria-label="Kies je puzzel">
     <div>
+      <p class="group-label" id="mode-label">Wat wil je spelen?</p>
+      <div class="modes" id="modes" role="group" aria-labelledby="mode-label"></div>
+    </div>
+    <div class="sudoku-only">
       <p class="group-label" id="theme-label">Plaatjes</p>
       <div class="choices themes" id="themes" role="group" aria-labelledby="theme-label"></div>
     </div>
     <div class="size-level">
-      <div>
+      <div class="sudoku-only">
         <p class="group-label" id="size-label">Hoe groot?</p>
         <div class="choices two" id="sizes" role="group" aria-labelledby="size-label">
           <button class="choice" type="button" id="size-4" data-size="4">
@@ -823,11 +986,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     <div class="bubble" id="bubble" role="status" aria-live="polite">Hallo! Kies een plaatje en tik op een leeg vakje.</div>
   </div>
 
-  <div class="board-shell">
+  <div class="board-shell sudoku-only">
     <div class="board" id="board" role="grid" aria-label="Puzzel"></div>
   </div>
 
-  <div class="palette" id="palette" aria-label="Plaatjes om neer te leggen"></div>
+  <div class="palette sudoku-only" id="palette" aria-label="Plaatjes om neer te leggen"></div>
+
+  <div class="alt-area alt-only" id="alt"></div>
 
   <div class="actions">
     <button class="small-btn help" type="button" id="hint"><span class="ico" aria-hidden="true">💡</span> Help mij</button>
@@ -841,10 +1006,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   <section class="card stickers" aria-labelledby="sticker-title">
     <div class="book-top">
       <h2 id="sticker-title">Mijn stickerboek</h2>
-      <div class="book-sizes" id="book-sizes" role="group" aria-label="Deel van het boek">
-        <button type="button" data-size="4" aria-label="4 bij 4 stickers"><span class="mini-grid g4" aria-hidden="true"></span>4×4</button>
-        <button type="button" data-size="6" aria-label="6 bij 6 stickers"><span class="mini-grid g6" aria-hidden="true"></span>6×6</button>
-      </div>
+      <div class="book-sizes" id="book-sizes" role="group" aria-label="Deel van het boek"></div>
     </div>
     <div class="book-tabs" id="book-tabs"></div>
     <div class="book" id="book"><div class="pages" id="pages"></div></div>
@@ -865,7 +1027,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 <div class="party" id="party" hidden>
   <div class="party-card" role="dialog" aria-modal="true" aria-labelledby="party-title">
     <h2 id="party-title">Hoera!</h2>
-    <p>Je hebt de puzzel opgelost!</p>
+    <p id="party-text">Je hebt de puzzel opgelost!</p>
     <div class="party-stars" id="party-stars"></div>
     <p id="party-sticker-text">Je nieuwe sticker:</p>
     <div class="party-sticker sticker" id="party-sticker"></div>
@@ -873,6 +1035,17 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       <button class="big-btn green" type="button" id="stick">Plak in mijn boek!</button>
       <button class="link-btn" type="button" id="close-party">Puzzel bekijken</button>
     </div>
+  </div>
+</div>
+<div class="mega unlock" id="unlock" hidden role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+  <canvas class="unlock-canvas" id="unlock-canvas"></canvas>
+  <div class="mega-card">
+    <div class="unlock-icon" aria-hidden="true"><span id="unlock-icon"></span><span class="unlock-lock" id="unlock-lock">🔒</span></div>
+    <h2 class="mega-title reveal" id="unlock-title" aria-label="Evi, je hebt het verdiend!"></h2>
+    <p class="mega-sub reveal" id="unlock-text"></p>
+    <div class="mega-stickers reveal" id="unlock-stickers" aria-hidden="true"></div>
+    <button class="big-btn green" type="button" id="unlock-go">Probeer het nu!</button>
+    <button class="link-btn" type="button" id="unlock-later">Straks</button>
   </div>
 </div>
 <canvas id="confetti" hidden></canvas>
@@ -910,6 +1083,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 </div>
 
 <script src="sudoku.js"></script>
+<script src="puzzels.js"></script>
 <script>
 (function () {
   'use strict';
@@ -933,10 +1107,37 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     '6-gemiddeld': ['🐋', '🦈', '🦀', '🐡', '🦑', '🦞', '🐚', '🐊', '🐘', '🦛', '🦘', '🐒', '🦙', '🐄', '🐖', '🐑', '🐓', '🦉', '🦢', '🐇', '🐻', '🦌', '🐎', '🦥', '🦨'],
     '6-moeilijk':  ['🌍', '🌙', '⭐', '💫', '🎁', '🎂', '🎉', '🏅', '🎯', '🎪', '🎻', '🎺', '🥁', '🎸', '🎹', '🚂', '🚁', '⛵', '🛷', '🧜', '🧞', '🧙', '🧝', '🦸', '💍'],
     // Kerststickers verdien je met de kerstplaatjes, op elke grootte en elk niveau.
+    // Stickers van de andere puzzels: elke puzzel heeft drie eigen bladzijden.
+    'torens-makkelijk': ['🏠', '🏡', '🏫', '🏥', '🏪', '🏢', '🏬', '🏛️', '⛪', '🕌', '🛖', '⛺', '🏗️', '🧱', '🪜', '🔨', '🪚', '🔧', '🪛', '🧰', '🏭', '🗽', '🗼', '🏯', '⛲'],
+    'torens-gemiddeld': ['🚗', '🚕', '🚙', '🚌', '🚎', '🚑', '🚒', '🚓', '🚚', '🚜', '🏎️', '🛵', '🏍️', '🛴', '🚃', '🚄', '🚅', '🚤', '🛶', '🚢', '✈️', '🛩️', '🚠', '🛺', '🚛'],
+    'torens-moeilijk': ['☄️', '🌕', '🌓', '🌛', '🌝', '🔭', '🛰️', '🧑‍🚀', '👽', '👾', '🌎', '🌏', '✨', '☀️', '⚡', '🌪️', '🗿', '⛩️', '🏟️', '🗻', '🧭', '🗺️', '⚓', '🪂', '🎢'],
+    'logigram-makkelijk': ['🔍', '🔎', '🕵️', '🧩', '🗝️', '🔑', '🔦', '📜', '📝', '✏️', '🖍️', '📚', '📖', '🔖', '📎', '✂️', '📌', '🧲', '⌛', '⏰', '💡', '🎒', '🧮', '📦', '🪀'],
+    'logigram-gemiddeld': ['🐦', '🐤', '🕊️', '🦃', '🦤', '🪶', '🐜', '🦗', '🪲', '🦎', '🐍', '🐁', '🐭', '🐹', '🦡', '🦫', '🦇', '🐺', '🐗', '🐴', '🐐', '🐏', '🦬', '🐾', '🐆'],
+    'logigram-moeilijk': ['👸', '🤴', '🥷', '🧌', '🦹', '🦕', '👻', '🤖', '🪅', '🎭', '🛡️', '🪙', '💰', '🪞', '🧪', '⚗️', '🫧', '🌀', '🪷', '🦪', '🪸', '🦭', '🏺', '🧿', '🎐'],
+    'nonogram-makkelijk': ['🌸', '🌹', '🌺', '💐', '🌿', '☘️', '🍁', '🍂', '🍃', '🌵', '🌴', '🌳', '🎋', '🪴', '🌾', '🪨', '🪵', '🌰', '🍏', '🍅', '🥦', '🫑', '🥒', '🍆', '🥔'],
+    'nonogram-gemiddeld': ['⚽', '⚾', '🥎', '🏀', '🏐', '🏈', '🏉', '🎾', '🥏', '🎳', '🏏', '🏑', '🏒', '🥍', '🏓', '🏸', '🥊', '🥋', '⛳', '🛹', '🎣', '🤿', '🥌', '🎱', '🎲'],
+    'nonogram-moeilijk': ['🎷', '🪕', '🪗', '🪘', '🎤', '🎧', '🎼', '🎵', '🖌️', '🧶', '🧵', '🎬', '📷', '🥈', '🥉', '🎖️', '🏵️', '💖', '💝', '💜', '🧡', '💛', '💚', '💙', '💌'],
     kerst:         ['🎄', '🎅', '🤶', '⛄', '☃️', '⛷️', '🔔', '🕯️', '❄️', '🧦', '🧣', '🧤', '👼', '🌲', '🏔️', '🍊', '🥛', '🎿', '⛸️', '🌨️', '🥶', '🏂', '🐻‍❄️', '☕', '🎶'],
   };
   const LEVELS3 = ['makkelijk', 'gemiddeld', 'moeilijk'];
-  function keyOf(x) { return x.set === 'kerst' ? 'kerst' : x.size + '-' + x.level; }
+  // De andere puzzels. Ze zitten op slot tot Evi genoeg sudoku's heeft opgelost (need);
+  // in het ouderscherm kun je ze ook meteen openzetten of op slot houden.
+  const P = window.Puzzels;
+  const GAMES = {
+    nonogram: { name: 'Nonogram', lower: 'nonogram', het: true, icon: '🎨', need: { n: 10, level: 'gemiddeld' },
+      rule: 'Kleur de vakjes. De getallen zeggen hoeveel vakjes achter elkaar gekleurd zijn.',
+      teaser: 'Kleur de vakjes en ontdek welk plaatje erin verstopt zit.' },
+    torens: { name: 'Torenpuzzel', lower: 'torenpuzzel', het: false, icon: '🏰', need: { n: 10, level: 'moeilijk' },
+      rule: 'Elke hoogte één keer in elke rij en kolom. Het getal aan de rand zegt hoeveel torens je daar ziet.',
+      teaser: 'Bouw een stad vol torens. Hoeveel torens zie je vanaf de rand?' },
+    logigram: { name: 'Logigram', lower: 'logigram', het: true, icon: '🕵️', need: { n: 10, level: 'gemiddeld', size: 6 },
+      rule: 'Lees de aanwijzingen en zet ✘ en ✔ in het raster. Wie heeft wat?',
+      teaser: 'Word een speurneus: lees de aanwijzingen en ontdek wie wat heeft.' },
+  };
+  const GAME_ORDER = ['nonogram', 'torens', 'logigram'];
+  const LEVEL_RANK = { makkelijk: 0, gemiddeld: 1, moeilijk: 2 };
+  const SUDOKU_RULE = 'Elk plaatje mag maar één keer in elke rij, elke kolom en elk vak.';
+  function keyOf(x) { return x.set === 'kerst' ? 'kerst' : x.game ? x.game + '-' + x.level : x.size + '-' + x.level; }
   const LEVEL_NAMES = { makkelijk: 'Makkelijk', gemiddeld: 'Gemiddeld', moeilijk: 'Moeilijk' };
   const LEVEL_ADJ = { makkelijk: 'makkelijke', gemiddeld: 'gemiddelde', moeilijk: 'moeilijke' };
   const CHEERS = ['Goed zo!', 'Super!', 'Knap hoor!', 'Wauw!', 'Ga zo door!', 'Top!', 'Heel goed!', 'Jij kan dit!'];
@@ -952,7 +1153,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
   // ------------------------------------------------------------ opslag
   const saved = (function () { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {}; } catch (e) { return {}; } })();
-  const settings = Object.assign({ theme: 'dieren', size: 4, level: 'makkelijk', sound: true, showMistakes: true, mistakesLock: 'kind' }, saved.settings || {});
+  const settings = Object.assign({ theme: 'dieren', size: 4, level: 'makkelijk', sound: true, showMistakes: true, mistakesLock: 'kind', mode: 'sudoku' }, saved.settings || {});
+  // altLevel: niveau per andere puzzel; gameLocks: ouderinstelling per puzzel ('auto', 'open', 'dicht');
+  // earned: wanneer een puzzel vrijgespeeld werd; announced: of het feestje al geweest is; nonoSeen: gespeelde plaatjes.
+  ['altLevel', 'gameLocks', 'earned', 'announced', 'nonoSeen'].forEach(function (k) {
+    if (!settings[k] || typeof settings[k] !== 'object' || Array.isArray(settings[k])) settings[k] = {};
+  });
+  if (settings.mode !== 'sudoku' && !GAMES[settings.mode]) settings.mode = 'sudoku';
   // Ouderinstelling: 'kind' = Evi mag kiezen, 'aan' = altijd aan, 'uit' = altijd uit.
   if (['kind', 'aan', 'uit'].indexOf(settings.mistakesLock) < 0) settings.mistakesLock = 'kind';
   if (settings.mistakesLock !== 'kind') settings.showMistakes = settings.mistakesLock === 'aan';
@@ -966,6 +1173,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     if (!Array.isArray(list)) return [];
     return list.slice(-1000).map(function (x) {
       if (!x || typeof x.s !== 'string' || LEVELS3.indexOf(x.level) < 0) return null; // oude stickers zonder niveau worden opgeruimd
+      if (x.game) return GAMES[x.game] && STICKER_SETS[x.game + '-' + x.level].indexOf(x.s) >= 0 ? { s: x.s, level: x.level, game: x.game, t: x.t } : null;
       if (x.set === 'kerst') return STICKER_SETS.kerst.indexOf(x.s) < 0 ? null : { s: x.s, level: x.level, size: x.size === 6 ? 6 : 4, set: 'kerst', t: x.t };
       let size = x.size === 6 ? 6 : 4;
       if (STICKER_SETS[size + '-' + x.level].indexOf(x.s) < 0) size = size === 6 ? 4 : 6;
@@ -983,6 +1191,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       localStorage.setItem(STORE_KEY, JSON.stringify({
         settings, stickers,
         game: game && { code: game.code, values, hinted: [...hinted], mistakes, hints, solved },
+        alt: Alt.save(),
       }));
     } catch (e) { /* opslaan niet mogelijk */ }
   }
@@ -1120,6 +1329,17 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       const notes = [[523, 0, 0.18], [659, 0.18, 0.18], [784, 0.36, 0.18], [1047, 0.54, 0.4], [784, 0.98, 0.16], [1047, 1.16, 0.7]];
       notes.forEach(function (n) { tone(n[0], n[2] + 0.1, 'triangle', n[1], 0.16); tone(n[0] / 2, n[2] + 0.1, 'sine', n[1], 0.08); });
     },
+    // Vrijgespeeld: het slot klikt open, met een zwiep erachteraan.
+    unlock() { tone(1500, 0.05, 'square', 0, 0.05); tone(750, 0.08, 'square', 0.07, 0.06); tone(1900, 0.1, 'triangle', 0.16, 0.08); sounds.swish(); },
+    // Een langere fanfare: de gewone, en dan nog een stuk hoger met een slotakkoord.
+    bigFanfare() {
+      sounds.fanfare();
+      const t = 1.95;
+      [[784, 0, 0.14], [880, 0.14, 0.14], [988, 0.28, 0.14], [1047, 0.42, 0.3], [1319, 0.78, 0.3], [1568, 1.14, 0.9]].forEach(function (n) {
+        tone(n[0], n[2] + 0.1, 'triangle', t + n[1], 0.16); tone(n[0] / 2, n[2] + 0.1, 'sine', t + n[1], 0.08);
+      });
+      [1047, 1319, 1568].forEach(function (f) { tone(f, 1.3, 'sine', t + 1.14, 0.05); });
+    },
     shuffle() { [0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach(function (w, k) { tone(520 + k * 80, 0.06, 'triangle', w, 0.06); }); },
     win() { [523, 659, 784, 1047, 1319].forEach(function (f, k) { tone(f, 0.3, 'triangle', k * 0.11, 0.14); }); },
     // Kerstplaatjes: het begin van 'Jingle Bells' met belletjes erbij.
@@ -1142,20 +1362,107 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       : '<span class="sym">' + t.symbols[v - 1] + '</span>';
   }
   function symText(v) { return theme().symbols[v - 1]; }
-  // Kerstplaatjes: sneeuw op de achtergrond en een kerstmuts voor het uiltje.
+  // Kerstplaatjes: sneeuw (canvas, met diepte) en een kerstmuts voor het uiltje.
+  let snowRun = null;
   function applySeason() {
     const on = settings.theme === 'kerst';
     document.body.classList.toggle('kerst', on);
-    const snow = $('snow');
-    if (!on) { snow.innerHTML = ''; return; }
-    if (snow.childElementCount) return;
-    let html = '';
-    for (let k = 0; k < 28; k++) {
-      const size = 0.7 + Math.random() * 1.1;
-      html += '<span style="left: ' + (Math.random() * 100).toFixed(1) + '%; font-size: ' + size.toFixed(2) + 'rem; opacity: ' + (0.55 + Math.random() * 0.45).toFixed(2) +
-        '; --sway: ' + Math.round(Math.random() * 60 - 30) + 'px; animation-duration: ' + (9 + Math.random() * 10).toFixed(1) + 's; animation-delay: -' + (Math.random() * 18).toFixed(1) + 's">' + (k % 3 ? '❄' : '•') + '</span>';
+    if (!on || reduceMotion()) { if (snowRun) snowRun.stop(); return; }
+    if (!snowRun) startSnow();
+  }
+  function startSnow() {
+    const box = $('snow');
+    box.innerHTML = '<canvas></canvas>';
+    const cv = box.firstChild;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let W = 0, H = 0, flakes = [], running = true, last = performance.now(), raf = 0;
+    function makeFlake(anywhere) {
+      const layer = Math.random();
+      const depth = layer < 0.55 ? 0 : layer < 0.88 ? 1 : 2; // ver, midden, dichtbij
+      const r = [1.2 + Math.random() * 1.1, 2.3 + Math.random() * 1.4, 3.8 + Math.random() * 2.2][depth];
+      return {
+        x: Math.random() * W,
+        y: anywhere ? Math.random() * H : -10 - Math.random() * 40,
+        r: r,
+        vy: [18, 32, 55][depth] * (0.8 + Math.random() * 0.4),
+        sway: 8 + Math.random() * 18,
+        freq: 0.4 + Math.random() * 0.7,
+        ph: Math.random() * Math.PI * 2,
+        a: [0.65, 0.85, 0.95][depth],
+        crystal: depth === 2 && Math.random() < 0.45,
+        rot: Math.random() * Math.PI,
+      };
     }
-    snow.innerHTML = html;
+    function resize() {
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const want = Math.min(150, Math.round(W * H / 7000));
+      while (flakes.length < want) flakes.push(makeFlake(true));
+      flakes.length = want;
+    }
+    function drawFlake(f, x) {
+      ctx.globalAlpha = f.a;
+      if (f.crystal) {
+        ctx.save();
+        ctx.translate(x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = 'rgba(90, 150, 220, 0.75)';
+        ctx.shadowBlur = 3;
+        for (let k = 0; k < 3; k++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath(); ctx.moveTo(-f.r * 1.5, 0); ctx.lineTo(f.r * 1.5, 0); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+      const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r);
+      g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      g.addColorStop(0.65, 'rgba(255, 255, 255, 0.95)');
+      g.addColorStop(1, 'rgba(170, 205, 245, 0.55)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      const t = now / 1000;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.vy * dt;
+        f.rot += dt * 0.6;
+        if (f.y - f.r > H) { flakes[i] = makeFlake(false); continue; }
+        let x = f.x + Math.sin(t * f.freq + f.ph) * f.sway;
+        if (x < -10) f.x += W + 20; else if (x > W + 10) f.x -= W + 20;
+        drawFlake(f, x);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    function onVis() {
+      if (document.hidden) { cancelAnimationFrame(raf); }
+      else if (running) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', onVis);
+    raf = requestAnimationFrame(frame);
+    snowRun = {
+      stop: function () {
+        running = false;
+        cancelAnimationFrame(raf);
+        window.removeEventListener('resize', resize);
+        document.removeEventListener('visibilitychange', onVis);
+        box.innerHTML = '';
+        snowRun = null;
+      },
+    };
   }
   // Kersttijd: 1 december t/m 6 januari (Driekoningen). Daarbuiten is het kerstthema verborgen.
   function isKerstSeason() { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); }
@@ -1216,8 +1523,9 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   }
   function syncChoices() {
     document.querySelectorAll('[data-theme]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.theme === settings.theme); });
-    document.querySelectorAll('[data-size]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.size) === settings.size); });
-    document.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.level === settings.level); });
+    document.querySelectorAll('#sizes [data-size]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.size) === settings.size); });
+    const curLevel = settings.mode === 'sudoku' ? settings.level : Alt.level(settings.mode);
+    document.querySelectorAll('#levels [data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.level === curLevel); });
     els.sound.setAttribute('aria-pressed', settings.sound);
     els.sound.querySelector('.ico').textContent = settings.sound ? '🔊' : '🔇';
     const locked = settings.mistakesLock !== 'kind';
@@ -1232,17 +1540,21 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   function applyShowMistakes(on) {
     if (settings.showMistakes === on) return;
     settings.showMistakes = on;
+    Alt.refresh();
     if (rec) { rec.fb = 2; saveLog(); } // gemengd
     if (!game) return;
     if (!on) wrong = new Set();
     else values.forEach(function (v, i) { if (v && v !== game.solution[i]) wrong.add(i); });
   }
   // Een grootte of moeilijkheid kiezen maakt meteen een nieuwe puzzel.
-  document.querySelectorAll('[data-size]').forEach(function (b) {
+  document.querySelectorAll('#sizes [data-size]').forEach(function (b) {
     b.addEventListener('click', function () { requestNew(Number(b.dataset.size), settings.level); });
   });
-  document.querySelectorAll('[data-level]').forEach(function (b) {
-    b.addEventListener('click', function () { requestNew(settings.size, b.dataset.level); });
+  document.querySelectorAll('#levels [data-level]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (settings.mode !== 'sudoku') Alt.requestNew(b.dataset.level);
+      else requestNew(settings.size, b.dataset.level);
+    });
   });
 
   // ------------------------------------------------------------ nieuw spel
@@ -1406,8 +1718,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       badge.textContent = left > 0 ? left : '✓';
       badge.classList.toggle('done', left <= 0);
     });
-    els.reset.disabled = solved;
-    $('hint').disabled = solved;
+    if (settings.mode === 'sudoku') {
+      els.reset.disabled = solved;
+      $('hint').disabled = solved;
+    }
   }
 
   // ------------------------------------------------------------ spelen
@@ -1560,29 +1874,40 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     solved = true;
     selected = -1;
     held = null;
-    const slips = mistakes + hints;
-    const hearts = slips === 0 ? 3 : slips <= 3 ? 2 : 1;
     const level = LEVELS3.indexOf(game.level) >= 0 ? game.level : 'makkelijk';
     const size = game.size === 6 ? 6 : 4;
     const xmas = settings.theme === 'kerst'; // met kerstplaatjes verdien je een kerststicker
     const pick = pickSticker(xmas ? 'kerst' : size + '-' + level);
     const entry = { s: pick.s, level: level, size: size, t: Date.now() };
     if (xmas) entry.set = 'kerst';
+    render();
+    if (settings.theme === 'kerst') sounds.jingle(); else sounds.win();
+    const what = (xmas ? 'Een kerststicker' : 'Een ' + STARS[level] + '-sticker') + ' voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel';
+    award(entry, pick.isNew, heartsFor(mistakes + hints), {
+      owl: (theme().winText || 'Hoera, opgelost!') + ' Je verdiende een ' + (xmas ? 'kerststicker' : STARS[level] + '-sticker') + '.',
+      what: what,
+      aria: pick.s + ', ' + (xmas ? 'kerststicker' : 'sticker') + ' voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel',
+    });
+  }
+
+  function heartsFor(slips) { return slips === 0 ? 3 : slips <= 3 ? 2 : 1; }
+
+  // Feestje met een nieuwe sticker (sudoku en de andere puzzels).
+  function award(entry, isNew, hearts, o) {
     const look = stickerLook(entry);
     stickers.push(entry);
     pendingSticker = entry; // zit pas echt in het boek als hij geplakt is
-    render();
+    refreshPages();
     renderBook();
     persist();
-    if (settings.theme === 'kerst') sounds.jingle(); else sounds.win();
-    setBubble((theme().winText || 'Hoera, opgelost!') + ' Je verdiende een ' + (xmas ? 'kerststicker' : STARS[level] + '-sticker') + '.', 'yay');
+    setBubble(o.owl, 'yay');
+    $('party-text').textContent = o.text || 'Je hebt de puzzel opgelost!';
     els.partyStars.innerHTML = [1, 2, 3].map(function (k) { return '<span class="' + (k <= hearts ? '' : 'off') + '">♥</span>'; }).join('');
     els.partyStars.setAttribute('aria-label', hearts + ' van de 3 hartjes');
     els.partySticker.className = 'party-sticker sticker ' + look.cls;
-    els.partySticker.innerHTML = pick.s + '<span class="badge">' + look.badge + '</span>';
-    els.partySticker.setAttribute('aria-label', pick.s + ', ' + (xmas ? 'kerststicker' : 'sticker') + ' voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel');
-    $('party-sticker-text').innerHTML = (pick.isNew ? '<span class="party-new">Nieuw!</span> ' : '') +
-      (xmas ? 'Een kerststicker' : 'Een ' + STARS[level] + '-sticker') + ' voor een ' + LEVEL_ADJ[level] + ' ' + size + '×' + size + '-puzzel:';
+    els.partySticker.innerHTML = entry.s + '<span class="badge">' + look.badge + '</span>';
+    els.partySticker.setAttribute('aria-label', o.aria);
+    $('party-sticker-text').innerHTML = (isNew ? '<span class="party-new">Nieuw!</span> ' : '') + o.what + ':';
     els.party.hidden = false;
     $('stick').focus();
     confetti();
@@ -1606,20 +1931,33 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   // De kerstbladzijde is er in de kersttijd, en daarna alleen als Evi al kerststickers heeft.
   function pagesNow() {
     const base = ['kaft', '4-makkelijk', '4-gemiddeld', '4-moeilijk', '6-makkelijk', '6-gemiddeld', '6-moeilijk'];
+    // Bladzijden van de andere puzzels: zodra de puzzel open is, of als er al stickers van zijn.
+    GAME_ORDER.forEach(function (g) {
+      if (isUnlocked(g) || stickers.some(function (x) { return x.game === g; })) LEVELS3.forEach(function (l) { base.push(g + '-' + l); });
+    });
     const hasKerst = stickers.some(function (x) { return x.set === 'kerst'; });
     return isKerstSeason() || hasKerst ? base.concat('kerst') : base;
   }
   let PAGES = pagesNow();
-  const pageLevel = function (key) { return key === 'kerst' ? 'kerst' : key.slice(2); };
-  const pageSize = function (key) { return key === 'kerst' ? 0 : Number(key[0]); };
-  // Hoe een bladzijde heet in zinnen: "je 4×4 ★-bladzijde" of "je kerstbladzijde".
-  function pageWhat(key) { return key === 'kerst' ? 'kerstbladzijde' : pageSize(key) + '×' + pageSize(key) + ' ' + STARS[pageLevel(key)] + '-bladzijde'; }
-  // Klassen en badge van een sticker (kerststickers hebben hun eigen uiterlijk).
+  // Een bladzijde: "4-makkelijk", "6-moeilijk", "torens-gemiddeld" of "kerst".
+  // Het deel (section) is "4", "6" of de naam van een andere puzzel.
+  const pageLevel = function (key) { return key === 'kerst' ? 'kerst' : key.split('-')[1]; };
+  const pageSection = function (key) { return key === 'kerst' ? '' : key.split('-')[0]; };
+  function sectionLabel(sec) { return GAMES[sec] ? GAMES[sec].name : sec + '×' + sec; }
+  // Hoe een bladzijde heet in zinnen: "je 4×4 ★-bladzijde", "je Torenpuzzel ★★-bladzijde" of "je kerstbladzijde".
+  function pageWhat(key) { return key === 'kerst' ? 'kerstbladzijde' : sectionLabel(pageSection(key)) + ' ' + STARS[pageLevel(key)] + '-bladzijde'; }
+  function pageEntry(key) {
+    const sec = pageSection(key);
+    return key === 'kerst' ? { set: 'kerst' } : GAMES[sec] ? { game: sec, level: pageLevel(key) } : { level: pageLevel(key), size: Number(sec) };
+  }
+  // Klassen en badge van een sticker (kerststickers en de andere puzzels hebben hun eigen vorm).
   function stickerLook(x) {
-    return x.set === 'kerst' ? { cls: 'lvl-kerst size-4', badge: '❄' } : { cls: 'lvl-' + x.level + ' size-' + x.size, badge: STARS[x.level] };
+    if (x.set === 'kerst') return { cls: 'lvl-kerst size-4', badge: '❄' };
+    if (x.game) return { cls: 'lvl-' + x.level + ' game-' + x.game, badge: STARS[x.level] };
+    return { cls: 'lvl-' + x.level + ' size-' + x.size, badge: STARS[x.level] };
   }
   let bookPage = 0;
-  let bookSize = settings.size === 6 ? 6 : 4; // welk deel de tabbladen tonen als de kaft open ligt
+  let bookSection = GAMES[settings.mode] ? settings.mode : String(settings.size === 6 ? 6 : 4); // welk deel de tabbladen tonen als de kaft open ligt
   let pendingSticker = null;
 
   function stickerCounts(key) {
@@ -1633,7 +1971,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   }
   function tilt(k) { return ((k * 37) % 11) - 5; }
   function stickerHtml(key, s, count, r) {
-    const look = key === 'kerst' ? stickerLook({ set: 'kerst' }) : stickerLook({ level: pageLevel(key), size: pageSize(key) });
+    const look = stickerLook(pageEntry(key));
     return '<span class="sticker ' + look.cls + '" style="--r: ' + r + 'deg">' + s +
       '<span class="badge">' + look.badge + '</span>' +
       (count > 1 ? '<span class="count">×' + count + '</span>' : '') + '</span>';
@@ -1648,16 +1986,23 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     $('book-tabs').querySelectorAll('.book-tab').forEach(function (b) {
       b.addEventListener('click', function () {
         const l = b.dataset.level;
-        flipTo(l === 'kaft' ? 0 : l === 'kerst' ? PAGES.indexOf('kerst') : PAGES.indexOf(bookSize + '-' + l));
+        flipTo(l === 'kaft' ? 0 : l === 'kerst' ? PAGES.indexOf('kerst') : PAGES.indexOf(bookSection + '-' + l));
       });
     });
+    const secs = ['4', '6'].concat(GAME_ORDER.filter(function (g) { return PAGES.indexOf(g + '-makkelijk') >= 0; }));
+    if (secs.indexOf(bookSection) < 0) bookSection = '4';
+    $('book-sizes').innerHTML = secs.map(function (sec) {
+      return GAMES[sec]
+        ? '<button type="button" data-sec="' + sec + '" aria-label="Stickers van de ' + GAMES[sec].lower + '"><span class="sec-ico" aria-hidden="true">' + GAMES[sec].icon + '</span>' + GAMES[sec].name + '</button>'
+        : '<button type="button" data-sec="' + sec + '" aria-label="Sudoku ' + sec + ' bij ' + sec + ' stickers"><span class="mini-grid g' + sec + '" aria-hidden="true"></span>' + sec + '×' + sec + '</button>';
+    }).join('');
     $('book-sizes').querySelectorAll('button').forEach(function (b) {
       b.addEventListener('click', function () {
-        const size = Number(b.dataset.size);
+        const sec = b.dataset.sec;
         const level = bookPage === 0 || PAGES[bookPage] === 'kerst' ? 'makkelijk' : pageLevel(PAGES[bookPage]);
-        bookSize = size;
-        if (bookPage !== 0 && pageSize(PAGES[bookPage]) === size) { applyPages(); return; }
-        flipTo(PAGES.indexOf(size + '-' + level));
+        bookSection = sec;
+        if (bookPage !== 0 && pageSection(PAGES[bookPage]) === sec) { applyPages(); return; }
+        flipTo(PAGES.indexOf(sec + '-' + level));
       });
     });
   }
@@ -1763,12 +2108,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       '<span class="cover-text"><span class="cover-count">' + (placed.length ? placed.length + (placed.length === 1 ? ' sticker' : ' stickers') + ' verzameld' : 'Nog leeg. Los een puzzel op!') + '</span>' +
       '<span class="cover-hint">Tik om te openen ›</span></span></div></div>';
     PAGES.slice(1).forEach(function (key, idx) {
-      const level = pageLevel(key), size = pageSize(key);
+      const level = pageLevel(key), sec = pageSection(key);
       const pool = STICKER_SETS[key];
       const c = stickerCounts(key);
-      html += '<div class="page lvl-' + level + (size ? ' size-' + size : '') + '" data-page="' + (idx + 1) + '">' +
+      html += '<div class="page lvl-' + level + (GAMES[sec] ? ' game-' + sec : sec ? ' size-' + sec : '') + '" data-page="' + (idx + 1) + '">' +
         '<p class="page-head">' + (key === 'kerst' ? '<span class="lvl-stars" aria-hidden="true">🎄</span> Kerst'
-          : '<span class="size-chip">' + size + '×' + size + '</span><span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level]) +
+          : (GAMES[sec] ? '<span class="size-chip game-chip"><span class="e" aria-hidden="true">' + GAMES[sec].icon + '</span> ' + GAMES[sec].name + '</span>' : '<span class="size-chip">' + sec + '×' + sec + '</span>') +
+            '<span class="lvl-name"><span class="lvl-stars">' + STARS[level] + '</span> ' + LEVEL_NAMES[level] + '</span>') +
         '<span class="tally">' + ownedCount(key) + ' van de ' + pool.length + '</span>' +
         (ownedCount(key) === pool.length ? '<button class="full-chip" type="button" data-key="' + key + '" aria-label="Bladzijde vol! Feest nog eens afspelen">🏆 Vol!</button>' : '') +
         '</p><div class="slots">';
@@ -1793,29 +2139,29 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       p.inert = i !== bookPage;
     });
     const key = PAGES[bookPage];
-    if (bookPage !== 0 && key !== 'kerst') bookSize = pageSize(key);
-    if (key === 'kerst' && kerstReturnSize) bookSize = kerstReturnSize;
+    if (bookPage !== 0 && key !== 'kerst') bookSection = pageSection(key);
+    if (key === 'kerst' && kerstReturnSection) bookSection = kerstReturnSection;
     const curLevel = bookPage === 0 ? 'kaft' : pageLevel(key);
     $('book-tabs').querySelectorAll('.book-tab').forEach(function (b) {
       b.setAttribute('aria-current', b.dataset.level === curLevel ? 'true' : 'false');
     });
     $('book-sizes').querySelectorAll('button').forEach(function (b) {
-      b.setAttribute('aria-pressed', key !== 'kerst' && Number(b.dataset.size) === bookSize ? 'true' : 'false');
+      b.setAttribute('aria-pressed', key !== 'kerst' && b.dataset.sec === bookSection ? 'true' : 'false');
     });
     $('page-prev').disabled = bookPage === 0;
     $('page-next').disabled = bookPage === PAGES.length - 1;
     $('page-label').textContent = bookPage === 0 ? 'Kaft'
       : key === 'kerst' ? 'Kerst · ' + ownedCount(key) + ' van de ' + STICKER_SETS[key].length
-      : pageSize(key) + '×' + pageSize(key) + ' · ' + LEVEL_NAMES[pageLevel(key)] + ' · ' + ownedCount(key) + ' van de ' + STICKER_SETS[key].length;
+      : sectionLabel(pageSection(key)) + ' · ' + LEVEL_NAMES[pageLevel(key)] + ' · ' + ownedCount(key) + ' van de ' + STICKER_SETS[key].length;
   }
 
   let flipping = null;
-  let kerstReturnSize = 0;
+  let kerstReturnSection = '';
   function flipTo(target) {
     target = Math.max(0, Math.min(PAGES.length - 1, target));
     if (target === bookPage) return Promise.resolve();
     // Naar de kerstbladzijde: onthoud het deel (4×4 of 6×6) waar je vandaan kwam, voor de sterren-tabbladen.
-    if (PAGES[target] === 'kerst' && PAGES[bookPage] !== 'kerst') kerstReturnSize = bookPage === 0 ? bookSize : pageSize(PAGES[bookPage]);
+    if (PAGES[target] === 'kerst' && PAGES[bookPage] !== 'kerst') kerstReturnSection = bookPage === 0 ? bookSection : pageSection(PAGES[bookPage]);
     if (reduceMotion()) { bookPage = target; applyPages(); return Promise.resolve(); }
     const dir = target > bookPage ? 1 : -1;
     let steps = Math.abs(target - bookPage);
@@ -1957,6 +2303,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       $('book-after-text').textContent = msg;
       $('book-after').hidden = false;
       setBubble(msg, 'yay');
+      wait(reduceMotion() ? 300 : 1900).then(checkUnlocks);
       // 4. Even laten zien, dan rustig iets verder naar "Nog een puzzel!", met de sticker nog in beeld.
       if (reduceMotion() || !placedSlot) return;
       wait(1100).then(function () {
@@ -1978,7 +2325,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     if (pendingSticker) { pendingSticker = null; renderBook(); persist(); }
     if (entry && pageJustFilled(entry)) { megaParty(keyOf(entry)); return; }
     setBubble('Je sticker zit in je stickerboek.<span class="ask"><button class="mini-btn" type="button" id="owl-next">Nog een puzzel!</button></span>', 'yay');
-    $('owl-next').addEventListener('click', dealNew);
+    $('owl-next').addEventListener('click', newPuzzle);
+    checkUnlocks();
   }
 
   // Is de bladzijde van deze sticker zojuist vol geworden? (alleen bij de 25e verschillende sticker)
@@ -1991,13 +2339,12 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   let megaRun = null;
   let megaDemo = false;
   // demo = true: voorbeeld vanuit het ouderscherm (geen sticker, geen uiltje-tekst, niets opgeslagen)
-  function megaParty(key, demo) {
-    megaDemo = !!demo;
-    const lines = [['GOED', ' ', 'GEDAAN'], ['EVI!']];
+  // Springende regenboogletters; de regel nameLine wordt extra groot.
+  function rainbowTitle(lines, nameLine) {
     const rainbow = ['#ff6b8b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc', '#ff8fc8'];
     let n = 0;
-    $('mega-title').innerHTML = lines.map(function (words, li) {
-      return '<span class="mega-line' + (li === 1 ? ' name' : '') + '">' + words.map(function (w) {
+    return lines.map(function (words, li) {
+      return '<span class="mega-line' + (li === nameLine ? ' name' : '') + '">' + words.map(function (w) {
         if (w === ' ') return '<span class="sp"></span>';
         return w.split('').map(function (ch) {
           const i = n++;
@@ -2005,6 +2352,10 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
         }).join('');
       }).join('') + '</span>';
     }).join('');
+  }
+  function megaParty(key, demo) {
+    megaDemo = !!demo;
+    $('mega-title').innerHTML = rainbowTitle([['GOED', ' ', 'GEDAAN'], ['EVI!']], 1);
     $('mega-sub').textContent = demo
       ? 'Zo ziet het eruit als een bladzijde helemaal vol is! Verzamel alle ' + STICKER_SETS[key].length + ' stickers van de ' + pageWhat(key) + '.'
       : 'Je ' + pageWhat(key) + ' is helemaal vol! Alle ' + STICKER_SETS[key].length + ' stickers verzameld!';
@@ -2026,18 +2377,20 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     let tip = 'Je hebt alle bladzijden vol. Je bent een echte puzzelkampioen!';
     if (nextKey === 'kerst') tip = 'Klaar voor de volgende? Speel eens met de kerstplaatjes, dan verdien je kerststickers.';
     else if (nextKey) {
-      const l = pageLevel(nextKey), sz = pageSize(nextKey);
-      tip = 'Klaar voor de volgende? Probeer eens ' + sz + '×' + sz + ' met ' + STARS[l] + '.';
+      const l = pageLevel(nextKey), sec = pageSection(nextKey);
+      tip = GAMES[sec] ? 'Klaar voor de volgende? Probeer eens ' + (GAMES[sec].het ? 'het ' : 'de ') + GAMES[sec].lower + ' met ' + STARS[l] + '.'
+        : 'Klaar voor de volgende? Probeer eens ' + sec + '×' + sec + ' met ' + STARS[l] + '.';
       if (levels.indexOf(l) < 0) tip = 'Klaar voor de volgende bladzijde?';
     }
     setBubble(tip + '<span class="ask"><button class="mini-btn" type="button" id="owl-next">Nog een puzzel!</button></span>', 'yay');
-    $('owl-next').addEventListener('click', dealNew);
+    $('owl-next').addEventListener('click', newPuzzle);
     $('book-after').hidden = false;
+    checkUnlocks();
   }
 
-  function startFireworks() {
+  function startFireworks(canvas) {
     if (megaRun) megaRun.stop();
-    const cv = $('mega-canvas');
+    const cv = canvas || $('mega-canvas');
     const ctx = cv.getContext('2d');
     if (!ctx) return;
     let W = 0, H = 0, dpr = 1;
@@ -2172,7 +2525,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     });
     $('page-prev').addEventListener('click', function () { flipTo(bookPage - 1); });
     $('page-next').addEventListener('click', function () { flipTo(bookPage + 1); });
-    $('book-next-puzzle').addEventListener('click', dealNew);
+    $('book-next-puzzle').addEventListener('click', newPuzzle);
     let startX = null;
     $('book').addEventListener('pointerdown', function (e) { startX = e.clientX; });
     $('book').addEventListener('pointerup', function (e) {
@@ -2197,6 +2550,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       return;
     }
     disarmReset();
+    if (settings.mode !== 'sudoku') { Alt.reset(); return; }
     logMove('R', -1, 0);
     values = game.puzzle.slice();
     hinted = new Set(); wrong = new Set();
@@ -2252,10 +2606,13 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
   }
 
   // ------------------------------------------------------------ knoppen
-  $('new-game').addEventListener('click', function () { requestNew(settings.size, settings.level); });
+  $('new-game').addEventListener('click', function () {
+    if (settings.mode !== 'sudoku') Alt.requestNew(Alt.level(settings.mode));
+    else requestNew(settings.size, settings.level);
+  });
   $('stick').addEventListener('click', stickIt);
   $('close-party').addEventListener('click', closeParty);
-  $('hint').addEventListener('click', hint);
+  $('hint').addEventListener('click', function () { if (settings.mode !== 'sudoku') Alt.hint(); else hint(); });
   els.reset.addEventListener('click', reset);
   els.sound.addEventListener('click', function () { settings.sound = !settings.sound; syncChoices(); persist(); if (settings.sound) sounds.pop(); });
   els.mistakes.addEventListener('click', function () {
@@ -2272,9 +2629,11 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 
   document.addEventListener('keydown', function (e) {
     if (!$('mega').hidden) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closeMega(); } return; }
+    if (!$('unlock').hidden) { if (e.key === 'Escape') { e.preventDefault(); unlockLater(); } return; }
     if (!$('parent').hidden) { if (e.key === 'Escape') closeParent(); return; }
     if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!els.party.hidden) { if (e.key === 'Escape') closeParty(); return; }
+    if (settings.mode !== 'sudoku') return;
     const size = game.size;
     const d = Number(e.key);
     if (Number.isInteger(d) && d >= 1 && d <= size) {
@@ -2446,6 +2805,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
             }).join('') + '</div></div>';
         }).join('') + '</div></section>';
     }
+    html += parentGamesHtml();
     const lockOpts = [
       ['kind', 'Evi mag kiezen', 'Evi zet de knop onder de puzzel zelf aan of uit.'],
       ['aan', 'Altijd aan', 'Een fout wordt meteen rood en het uiltje legt uit wat er niet klopt. Fijn om te leren, maar ze kan ook blijven proberen tot het goed is.'],
@@ -2455,14 +2815,16 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       lockOpts.map(function (o) {
         return '<label class="lock-opt" for="lock-' + o[0] + '"><input type="radio" name="mistakes-lock" id="lock-' + o[0] + '" value="' + o[0] + '"' + (settings.mistakesLock === o[0] ? ' checked' : '') + '>' +
           '<span><b>' + o[1] + '</b><small>' + o[2] + '</small></span></label>';
-      }).join('') + '</fieldset><p class="saved" id="lock-saved" role="status"></p></section>';
+      }).join('') + '</fieldset><p class="saved" id="lock-saved" role="status"></p>' + parentLocksHtml() + '</section>';
     html += '<section class="demo"><h3>Het feest bekijken</h3>' +
-      '<p class="parent-sub" style="margin: -4px 0 10px !important">Als Evi alle 25 stickers van een bladzijde heeft, krijgt ze een groot feest met vuurwerk en confetti. Hier kun je het alvast bekijken of aan haar laten zien. Er komen geen stickers bij en er wordt niets gemeten.</p>' +
+      '<p class="parent-sub" style="margin: -4px 0 10px !important">Als Evi alle 25 stickers van een bladzijde heeft, of een nieuwe puzzel vrijspeelt, krijgt ze een groot feest met vuurwerk en confetti. Hier kun je het alvast bekijken of aan haar laten zien. Er komen geen stickers bij en er wordt niets gemeten.</p>' +
       '<div class="demo-row"><label for="demo-page">Bladzijde</label><select id="demo-page">' +
       PAGES.slice(1).map(function (k) {
         if (k === 'kerst') return '<option value="kerst">Kerst 🎄</option>';
-        return '<option value="' + k + '"' + (k === settings.size + '-' + settings.level ? ' selected' : '') + '>' + pageSize(k) + '×' + pageSize(k) + ' ' + STARS[pageLevel(k)] + ' ' + LEVEL_NAMES[pageLevel(k)] + '</option>';
-      }).join('') + '</select><button class="mini-btn" type="button" id="demo-play">🎆 Speel het feest af</button></div></section>';
+        return '<option value="' + k + '"' + (k === settings.size + '-' + settings.level ? ' selected' : '') + '>' + sectionLabel(pageSection(k)) + ' ' + STARS[pageLevel(k)] + ' ' + LEVEL_NAMES[pageLevel(k)] + '</option>';
+      }).join('') + '<optgroup label="Nieuwe puzzel vrijgespeeld">' + GAME_ORDER.map(function (g) {
+        return '<option value="unlock:' + g + '">' + GAMES[g].icon + ' ' + GAMES[g].name + ' vrijgespeeld</option>';
+      }).join('') + '</optgroup></select><button class="mini-btn" type="button" id="demo-play">🎆 Speel het feest af</button></div></section>';
     html += '<details class="how"><summary>Hoe wordt dit gemeten?</summary><div>' +
       '<p>Bij elk plaatje dat Evi neerlegt, kijkt de puzzel naar het bord zoals zij het op dat moment zag:</p>' +
       '<p><b>Wist het</b>: in één keer goed, op een plek waar maar één plaatje kon. Dat kon door wat er al in de rij, kolom of het vak stond, of omdat een plaatje in die rij, kolom of dat vak nergens anders meer paste.</p>' +
@@ -2470,7 +2832,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       '<p><b>Fout, botst</b>: hetzelfde plaatje stond al in de rij, kolom of het vak. <b>Fout, past wel</b>: het mocht volgens de regels, maar het was niet het goede plaatje.</p>' +
       '<p>Kinderen redeneren soms op hun eigen manier. Zie dit als een aanwijzing, niet als een cijfer. Samen puzzelen en vragen "hoe wist je dat?" zegt het meest.</p>' +
       '<p>De gegevens staan alleen op dit apparaat, in deze browser.</p></div></details>';
-    if (all.length) html += '<button class="danger-link" type="button" id="log-clear">Alle gegevens wissen</button>';
+    if (all.length || xlog.games.length) html += '<button class="danger-link" type="button" id="log-clear">Alle gegevens wissen</button>';
 
     $('parent-body').innerHTML = html;
     document.querySelectorAll('input[name="mistakes-lock"]').forEach(function (r) {
@@ -2488,10 +2850,12 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
         $('lock-' + r.value).focus();
       });
     });
+    bindParentLocks();
     $('demo-play').addEventListener('click', function () {
       const key = $('demo-page').value;
-      closeParent();
-      megaParty(key, true);
+      $('parent').hidden = true;
+      if (key.indexOf('unlock:') === 0) openUnlock(key.slice(7), true);
+      else megaParty(key, true);
     });
     $('parent-sub').textContent = recent.length ? 'Gebaseerd op de laatste ' + recent.length + (recent.length === 1 ? ' puzzel' : ' puzzels') + ' op dit apparaat. Alles blijft op dit apparaat.' : 'Alles blijft op dit apparaat.';
     const clr = $('log-clear');
@@ -2504,6 +2868,8 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
       }
       gameLog = { games: [] };
       saveLog();
+      xlog = { games: [] };
+      saveXlog();
       if (game && !solved) logStart();
       renderParent();
     });
@@ -2521,7 +2887,11 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     $('parent').hidden = false;
     $('gate-input').focus();
   }
-  function closeParent() { $('parent').hidden = true; }
+  function closeParent() {
+    $('parent').hidden = true;
+    if (settings.mode !== 'sudoku' && !isUnlocked(settings.mode)) setMode('sudoku');
+    checkUnlocks();
+  }
   $('parent-open').addEventListener('click', openParent);
   $('parent-close').addEventListener('click', closeParent);
   $('parent').addEventListener('click', function (e) { if (e.target === $('parent')) closeParent(); });
@@ -2534,11 +2904,900 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     $('parent-body').hidden = false;
   });
 
+  // ------------------------------------------------------------ andere puzzels: slot, keuze en feestje
+  function needSuffix(g) {
+    const n = GAMES[g].need;
+    return (n.size ? ' van ' + n.size + '×' + n.size : '') + ' met ' + STARS[n.level] + (n.level === 'moeilijk' ? '' : ' of meer');
+  }
+  function needText(g) { return GAMES[g].need.n + ' sudoku\'s' + needSuffix(g); }
+  // Opgeloste sudoku's tellen we aan de stickers: elke opgeloste sudoku gaf er één (kerststickers tellen mee).
+  function unlockProgress(g) {
+    const need = GAMES[g].need;
+    const have = stickers.filter(function (x) {
+      return !x.game && LEVEL_RANK[x.level] >= LEVEL_RANK[need.level] && (!need.size || x.size === need.size);
+    }).length;
+    return { have: Math.min(have, need.n), need: need.n, left: Math.max(0, need.n - have) };
+  }
+  function gameLock(g) { const l = settings.gameLocks[g]; return l === 'open' || l === 'dicht' ? l : 'auto'; }
+  function isUnlocked(g) {
+    const l = gameLock(g);
+    if (l !== 'auto') return l === 'open';
+    return !!settings.earned[g] || unlockProgress(g).left === 0;
+  }
+  const deHet = function (g) { return (GAMES[g].het ? 'het ' : 'de ') + GAMES[g].lower; };
+  const dezeDit = function (g) { return (GAMES[g].het ? 'Dit ' : 'Deze ') + GAMES[g].lower; };
+  const DeHet = function (g) { return (GAMES[g].het ? 'Het ' : 'De ') + GAMES[g].lower; };
+
+  function buildModes() {
+    $('modes').innerHTML = ['sudoku'].concat(GAME_ORDER).map(function (m) {
+      if (m === 'sudoku') return '<button class="mode" type="button" data-mode="sudoku"><span class="ico" aria-hidden="true">🧩</span>Sudoku</button>';
+      const g = GAMES[m];
+      if (isUnlocked(m)) return '<button class="mode" type="button" data-mode="' + m + '"><span class="ico" aria-hidden="true">' + g.icon + '</span>' + g.name + '</button>';
+      const pr = unlockProgress(m), parent = gameLock(m) === 'dicht';
+      return '<button class="mode locked" type="button" data-mode="' + m + '" aria-label="' + g.name + ': op slot' + (parent ? '' : ', nog ' + pr.left + ' sudoku\'s') + '">' +
+        '<span class="lock" aria-hidden="true">🔒</span><span class="ico" aria-hidden="true">' + g.icon + '</span>' + g.name +
+        (parent ? '<span class="need">op slot</span>'
+          : '<span class="prog" aria-hidden="true"><i style="width: ' + Math.round(pr.have / pr.need * 100) + '%"></i></span><span class="need">nog ' + pr.left + '</span>') +
+        '</button>';
+    }).join('');
+    $('modes').querySelectorAll('.mode').forEach(function (b) { b.addEventListener('click', function () { tapMode(b.dataset.mode); }); });
+    syncModes();
+  }
+  function syncModes() {
+    $('modes').querySelectorAll('.mode').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === settings.mode ? 'true' : 'false'); });
+  }
+  function tapMode(m) {
+    if (m === settings.mode) return;
+    if (m !== 'sudoku' && !isUnlocked(m)) {
+      const g = GAMES[m];
+      if (gameLock(m) === 'dicht') setBubble('Papa of mama heeft ' + deHet(m) + ' op slot gezet. 🔒', '', true);
+      else {
+        const left = unlockProgress(m).left;
+        setBubble(DeHet(m) + ' zit nog op slot. 🔒<br>Los nog <b>' + left + '</b> ' + (left === 1 ? 'sudoku' : 'sudoku\'s') + needSuffix(m) + ' op, dan gaat ' + (g.het ? 'het' : 'hij') + ' open!', '', true);
+      }
+      sounds.erase();
+      bringIntoView(document.querySelector('.owl-row'));
+      return;
+    }
+    setMode(m);
+    sounds.shuffle();
+  }
+  function setMode(m) {
+    settings.mode = m;
+    document.body.dataset.mode = m;
+    $('rule').textContent = m === 'sudoku' ? SUDOKU_RULE : GAMES[m].rule;
+    syncModes();
+    syncChoices();
+    disarmReset();
+    $('book-after').hidden = true;
+    if (m === 'sudoku') {
+      render();
+      setBubble(solved ? 'Deze sudoku heb je al opgelost. Tik op <b>Nieuwe puzzel!</b> voor een nieuwe.'
+        : hasProgress() ? 'Daar is je sudoku weer. Ga maar verder waar je was!' : 'Sudoku! Kies een plaatje en tik op een leeg vakje.', '', true);
+    } else Alt.open(m);
+    persist();
+  }
+  function newPuzzle() { if (settings.mode === 'sudoku') dealNew(); else Alt.deal(); }
+
+  function refreshPages() {
+    const before = PAGES.join(), key = PAGES[bookPage];
+    PAGES = pagesNow();
+    if (PAGES.join() === before) return;
+    bookPage = Math.max(0, PAGES.indexOf(key));
+    buildTabs();
+    renderBook();
+  }
+
+  // Is er een puzzel vrijgespeeld die nog geen feestje kreeg? Dan nu het feestje.
+  function checkUnlocks() {
+    let changed = false, show = null;
+    GAME_ORDER.forEach(function (g) {
+      if (gameLock(g) === 'auto' && !settings.earned[g] && unlockProgress(g).left === 0) { settings.earned[g] = Date.now(); changed = true; }
+      if (!show && isUnlocked(g) && !settings.announced[g]) show = g;
+    });
+    refreshPages();
+    buildModes();
+    if (changed) persist();
+    const busy = !$('unlock').hidden || !$('mega').hidden || !els.party.hidden || !$('parent').hidden;
+    if (!show || busy) return false;
+    settings.announced[show] = Date.now();
+    persist();
+    openUnlock(show);
+    const tile = $('modes').querySelector('[data-mode="' + show + '"]');
+    if (tile) tile.classList.add('fresh');
+    return true;
+  }
+  // Het grote vrijspeelfeest. demo = true: voorbeeld uit het ouderscherm (er verandert niets).
+  let unlockTimer = 0, unlockDemo = false;
+  function openUnlock(g, demo) {
+    const box = $('unlock');
+    unlockDemo = !!demo;
+    clearTimeout(unlockTimer);
+    box.classList.remove('opened');
+    box.dataset.game = g;
+    $('unlock-icon').textContent = GAMES[g].icon;
+    $('unlock-lock').textContent = '🔒';
+    $('unlock-title').innerHTML = rainbowTitle([['EVI,'], ['JE', ' ', 'HEBT', ' ', 'HET'], ['VERDIEND!']], 0);
+    const levels = ['makkelijk', 'gemiddeld', 'moeilijk'];
+    const total = levels.reduce(function (n, l) { return n + STICKER_SETS[g + '-' + l].length; }, 0);
+    const name = deHet(g).replace(GAMES[g].lower, '<b>' + GAMES[g].name + '</b>');
+    $('unlock-text').innerHTML = (demo ? 'Zo ziet het eruit als Evi ' + name + ' vrijspeelt. ' : 'Je hebt ' + name + ' vrijgespeeld! ') +
+      GAMES[g].teaser + ' Er zijn ' + total + ' nieuwe stickers te verdienen!';
+    $('unlock-stickers').innerHTML = levels.map(function (l) { return STICKER_SETS[g + '-' + l].slice(0, 5); }).flat()
+      .map(function (st, i) { return '<span style="--i: ' + i + '">' + st + '</span>'; }).join('');
+    $('unlock-go').textContent = demo ? 'Hoera!' : 'Probeer het nu!';
+    $('unlock-later').hidden = !!demo;
+    box.hidden = false;
+    box.scrollTop = 0;
+    box.tabIndex = -1;
+    box.focus({ preventScroll: true });
+    function open() {
+      $('unlock-lock').textContent = '🔓';
+      box.classList.add('opened');
+      $('unlock-go').focus({ preventScroll: true });
+      sounds.unlock();
+      sounds.bigFanfare();
+      if (!reduceMotion()) startFireworks($('unlock-canvas'));
+    }
+    // Eerst rammelt het slot even, dan springt het open.
+    if (reduceMotion()) open(); else unlockTimer = setTimeout(open, 1200);
+  }
+  function closeUnlock() {
+    clearTimeout(unlockTimer);
+    $('unlock').hidden = true;
+    if (megaRun) megaRun.stop();
+    const demo = unlockDemo;
+    unlockDemo = false;
+    return demo;
+  }
+  function unlockLater() {
+    const g = $('unlock').dataset.game;
+    if (closeUnlock()) return;
+    if (g) setBubble(DeHet(g) + ' staat klaar bovenaan, bij <b>Wat wil je spelen?</b>', 'yay', true);
+    checkUnlocks();
+  }
+  $('unlock-go').addEventListener('click', function () {
+    const g = $('unlock').dataset.game;
+    if (closeUnlock()) return;
+    if (g && isUnlocked(g)) { setMode(g); bringIntoView(document.querySelector('.settings')); }
+  });
+  $('unlock-later').addEventListener('click', unlockLater);
+
+  // ------------------------------------------------------------ andere puzzels: spelen
+  const XLOG_KEY = 'puzzelpret:extra';
+  let xlog = (function () {
+    try { const l = JSON.parse(localStorage.getItem(XLOG_KEY) || 'null'); return l && Array.isArray(l.games) ? l : { games: [] }; }
+    catch (e) { return { games: [] }; }
+  })();
+  function saveXlog() {
+    xlog.games = xlog.games.slice(-60);
+    try { localStorage.setItem(XLOG_KEY, JSON.stringify(xlog)); } catch (e) { /* opslaan niet mogelijk */ }
+  }
+
+  const Alt = (function () {
+    let saves = saved.alt && typeof saved.alt === 'object' ? saved.alt : {};
+    const games = {}; // per puzzel het spel dat nu loopt
+    const UI = {};
+    let cur = null;
+    function level(g) { return LEVELS3.indexOf(settings.altLevel[g]) >= 0 ? settings.altLevel[g] : 'makkelijk'; }
+
+    function logStart(c) {
+      const last = xlog.games.filter(function (x) { return x.code === c.code; }).pop();
+      if (last && !last.end) { c.rec = last; return; }
+      c.rec = { g: c.g, level: c.level, code: c.code, start: Date.now(), end: 0, solved: false, mistakes: 0, hints: 0 };
+      xlog.games.push(c.rec);
+      saveXlog();
+    }
+    function logEnd(c, ok) {
+      if (!c.rec || c.rec.end) return;
+      c.rec.end = Date.now();
+      c.rec.solved = ok;
+      saveXlog();
+    }
+    function make(g, lvl, seed, sv) {
+      const p = P.generate(g, lvl, seed);
+      const c = { g: g, p: p, level: lvl, code: p.code, mistakes: 0, hints: 0, solved: false, reveal: false, streak: 0 };
+      if (sv && sv.code === p.code) { c.mistakes = sv.mistakes | 0; c.hints = sv.hints | 0; c.solved = !!sv.solved; }
+      c.st = UI[g].init(p, sv && sv.code === p.code ? sv.st : null);
+      if (!c.solved) logStart(c);
+      return c;
+    }
+    // Nonogram: liefst een plaatje dat Evi nog niet gehad heeft.
+    function newSeed(g, lvl) {
+      if (g !== 'nonogram') return Math.floor(Math.random() * 1e6);
+      const count = P.PICTURES[lvl].length;
+      const seen = Array.isArray(settings.nonoSeen[lvl]) ? settings.nonoSeen[lvl] : [];
+      let seed = 0;
+      for (let k = 0; k < 80; k++) { seed = Math.floor(Math.random() * 1e6); if (seen.indexOf(seed % count) < 0) break; }
+      const next = seen.length + 1 >= count ? [] : seen.slice();
+      next.push(seed % count);
+      settings.nonoSeen[lvl] = next;
+      return seed;
+    }
+    function show(c, deal) {
+      cur = c;
+      $('alt').className = 'alt-area alt-only alt-' + c.g;
+      UI[c.g].build(c);
+      UI[c.g].render(c);
+      syncButtons();
+      if (deal && !reduceMotion()) {
+        void $('alt').offsetWidth;
+        $('alt').classList.add('deal');
+        setTimeout(function () { $('alt').classList.remove('deal'); }, 900);
+      }
+    }
+    function open(g) {
+      let c = games[g];
+      if (!c) {
+        const sv = saves[g];
+        const parsed = sv && P.parseCode(sv.code);
+        c = parsed && parsed.game === g ? make(g, parsed.level, parsed.seed, sv) : make(g, level(g), newSeed(g, level(g)));
+        games[g] = c;
+      }
+      show(c, true);
+      if (c.solved) setBubble(dezeDit(g) + ' heb je al opgelost. Tik op <b>Nieuwe puzzel!</b> voor een nieuwe.', 'yay', true);
+      else if (UI[g].hasProgress(c)) setBubble('Welkom terug! Ga maar verder waar je was.', '', true);
+      else setBubble(UI[g].intro(c), '', true);
+    }
+    function hasProgress() { return !!cur && !cur.solved && UI[cur.g].hasProgress(cur); }
+    function requestNew(lvl) {
+      if (!cur) return;
+      settings.altLevel[cur.g] = lvl;
+      syncChoices();
+      persist();
+      if (hasProgress()) {
+        setBubble('Je bent nog bezig met ' + (GAMES[cur.g].het ? 'dit ' : 'deze ') + GAMES[cur.g].lower + '. Wil je echt een nieuwe?' +
+          '<span class="ask"><button class="mini-btn" type="button" id="ask-yes">Ja, een nieuwe!</button>' +
+          '<button class="mini-btn soft" type="button" id="ask-no">Nee, verder spelen</button></span>', '', true);
+        $('ask-yes').addEventListener('click', deal);
+        $('ask-no').addEventListener('click', function () {
+          settings.altLevel[cur.g] = cur.level;
+          syncChoices();
+          persist();
+          setBubble('Oké, speel maar lekker verder!');
+        });
+        bringIntoView(document.querySelector('.owl-row'));
+        return;
+      }
+      deal();
+    }
+    function deal() {
+      if (!cur) return;
+      const g = cur.g, lvl = level(g);
+      if (!cur.solved) logEnd(cur, false);
+      els.party.hidden = true;
+      if (pendingSticker) { pendingSticker = null; renderBook(); }
+      $('book-after').hidden = true;
+      disarmReset();
+      sounds.shuffle();
+      const c = make(g, lvl, newSeed(g, lvl));
+      games[g] = c;
+      show(c, true);
+      setBubble('Daar is je nieuwe ' + GAMES[g].lower + '! <span style="color: var(--sun)">' + STARS[lvl] + '</span><br>' + UI[g].intro(c), 'yay', true);
+      bringIntoView(document.querySelector('.owl-row'));
+      persist();
+    }
+    function mistake(c) { c.mistakes++; c.streak = 0; if (c.rec && !c.rec.end) { c.rec.mistakes++; saveXlog(); } }
+    function hinted(c) { c.hints++; if (c.rec && !c.rec.end) { c.rec.hints++; saveXlog(); } }
+    function cheer(c) {
+      c.streak++;
+      if (c.streak % 3 === 0) setBubble(CHEERS[Math.floor(Math.random() * CHEERS.length)], 'yay');
+      else if (els.bubble.classList.contains('oops')) setBubble('Ja, zo klopt het!', 'yay');
+    }
+    function changed(c) { syncButtons(); persist(); }
+    function won(c) {
+      c.solved = true;
+      logEnd(c, true);
+      syncButtons();
+      const g = c.g, lvl = c.level;
+      const pick = pickSticker(g + '-' + lvl);
+      const entry = { s: pick.s, level: lvl, game: g, t: Date.now() };
+      sounds.win();
+      const kind = (GAMES[g].het ? 'een ' + LEVEL_NAMES[lvl].toLowerCase() + ' ' : 'een ' + LEVEL_ADJ[lvl] + ' ') + GAMES[g].lower;
+      award(entry, pick.isNew, heartsFor(c.mistakes + c.hints), {
+        owl: UI[g].winText(c) + ' Je verdiende een ' + STARS[lvl] + '-sticker.',
+        text: 'Je hebt ' + deHet(g) + ' opgelost!',
+        what: 'Een ' + STARS[lvl] + '-sticker voor ' + kind,
+        aria: pick.s + ', sticker voor ' + kind,
+      });
+    }
+    function hint() { if (cur && !cur.solved) UI[cur.g].hint(cur); }
+    function reset() {
+      if (!cur || cur.solved) return;
+      if (cur.rec && !cur.rec.end) { cur.rec.resets = (cur.rec.resets | 0) + 1; saveXlog(); }
+      cur.st = UI[cur.g].init(cur.p, null);
+      cur.mistakes = 0; cur.hints = 0; cur.reveal = false; cur.streak = 0;
+      show(cur);
+      setBubble('Alles is weer leeg. Probeer het nog een keer!');
+      persist();
+    }
+    function syncButtons() {
+      if (settings.mode === 'sudoku' || !cur) return;
+      els.reset.disabled = cur.solved;
+      $('hint').disabled = cur.solved;
+    }
+    function save() {
+      const out = Object.assign({}, saves);
+      Object.keys(games).forEach(function (g) {
+        const c = games[g];
+        out[g] = { code: c.code, st: UI[g].dump(c), mistakes: c.mistakes, hints: c.hints, solved: c.solved };
+      });
+      return out;
+    }
+    function refresh() { if (cur && settings.mode === cur.g) UI[cur.g].render(cur); }
+    function setSaves(x) { if (x && typeof x === 'object') saves = x; }
+    return {
+      UI: UI, level: level, open: open, requestNew: requestNew, deal: deal, hint: hint, reset: reset, save: save,
+      refresh: refresh, mistake: mistake, hinted: hinted, cheer: cheer, changed: changed, won: won,
+      syncButtons: syncButtons, setSaves: setSaves, hasProgress: hasProgress,
+    };
+  })();
+  const showWrong = function (c) { return settings.showMistakes || c.reveal; };
+  function flashEl(el) {
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    setTimeout(function () { el.classList.remove('flash'); }, 1900);
+  }
+
+  // ---- torenpuzzel
+  Alt.UI.torens = (function () {
+    let sel = -1, held = null, last = -1;
+    function tower(v) { return '<span class="tower t' + v + '" style="--h: ' + v + '"><b>' + v + '</b></span>'; }
+    function init(p, s) {
+      const st = { v: p.givens.slice(), h: [], dc: [] };
+      if (s && Array.isArray(s.v) && s.v.length === p.n * p.n) st.v = s.v.map(function (x, i) { return p.givens[i] || Math.max(0, Math.min(p.n, x | 0)); });
+      if (s && Array.isArray(s.h)) st.h = s.h.filter(function (i) { return st.v[i] === p.solution[i]; });
+      if (s && Array.isArray(s.dc)) st.dc = s.dc.filter(function (x) { return x >= 0 && x < 4 * p.n; });
+      return st;
+    }
+    function dump(c) { return c.st; }
+    function editable(c, i) { return i >= 0 && !c.solved && !c.p.givens[i] && c.st.h.indexOf(i) < 0; }
+    function hasProgress(c) { return c.st.v.some(function (v, i) { return v && !c.p.givens[i]; }); }
+    function intro() { return 'Bouw de torens! In elke rij en kolom staat elke hoogte één keer. Het getal aan de rand zegt hoeveel torens je daar ziet.'; }
+    function winText() { return 'Hoera, alle torens staan!'; }
+    function howto(n) {
+      return '<details class="howto"><summary>Hoe werkt de torenpuzzel?</summary><div>' +
+        '<p>Elke rij en elke kolom heeft één toren van elke hoogte: ' + (n === 5 ? '1, 2, 3, 4 en 5' : '1, 2, 3 en 4') + '.</p>' +
+        '<p>Het getal aan de rand zegt hoeveel torens je ziet als je daar staat en de rij in kijkt. Een hoge toren verstopt de lagere torens erachter.</p>' +
+        '<div class="tw-example" aria-hidden="true"><span class="tw-eye">2 <span>👀</span></span>' + [2, 1, 4, 3].map(function (v) {
+          return '<span class="tw-ex-cell' + (v === 2 || v === 4 ? ' seen' : '') + '">' + tower(v) + '</span>';
+        }).join('') + '</div>' +
+        '<p>Hier zie je 2 torens: de 2 en de 4. De 1 staat achter de 2 en de 3 staat achter de 4.</p>' +
+        '<p>Tips: bij een <b>1</b> staat de hoogste toren vooraan. Bij een <b>' + n + '</b> staan alle torens van laag naar hoog. Tik op een getal aan de rand om het af te strepen.</p>' +
+        '</div></details>';
+    }
+    function build(c) {
+      sel = -1; held = null; last = -1;
+      const p = c.p, n = p.n;
+      const clue = function (li, v, side) {
+        return v ? '<button type="button" class="tw-clue ' + side + '" data-li="' + li + '" aria-label="Vanaf hier zie je ' + v + (v === 1 ? ' toren' : ' torens') + '"><b>' + v + '</b></button>'
+          : '<span class="tw-clue" aria-hidden="true"></span>';
+      };
+      let h = '<div class="tw-shell"><div class="tw-board" style="--n: ' + n + '" role="grid" aria-label="Torenpuzzel">';
+      for (let r = -1; r <= n; r++) {
+        for (let col = -1; col <= n; col++) {
+          const edgeR = r < 0 || r === n, edgeC = col < 0 || col === n;
+          if (edgeR && edgeC) h += '<span aria-hidden="true"></span>';
+          else if (r < 0) h += clue(col, p.clues.top[col], 'top');
+          else if (r === n) h += clue(n + col, p.clues.bottom[col], 'bottom');
+          else if (col < 0) h += clue(2 * n + r, p.clues.left[r], 'left');
+          else if (col === n) h += clue(3 * n + r, p.clues.right[r], 'right');
+          else h += '<button type="button" class="tw-cell" role="gridcell" data-i="' + (r * n + col) + '"></button>';
+        }
+      }
+      h += '</div></div><div class="palette tw-palette" style="--cols: ' + (n + 1) + '; --n: ' + n + '" aria-label="Torens om neer te zetten">';
+      for (let v = 1; v <= n; v++) h += '<button type="button" class="pick tw-pick" data-v="' + v + '" aria-label="Toren van ' + v + ' hoog">' + tower(v) + '<span class="left"></span></button>';
+      h += '<button type="button" class="pick eraser" data-v="0" aria-label="Gum: toren weghalen"><span class="sym" aria-hidden="true">🧽</span></button></div>' + howto(n);
+      $('alt').innerHTML = h;
+      $('alt').querySelectorAll('.tw-cell').forEach(function (b) { b.addEventListener('click', function () { tapCell(c, Number(b.dataset.i)); }); });
+      $('alt').querySelectorAll('.tw-palette .pick').forEach(function (b) { b.addEventListener('click', function () { tapPick(c, Number(b.dataset.v)); }); });
+      $('alt').querySelectorAll('.tw-clue[data-li]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const li = Number(b.dataset.li), k = c.st.dc.indexOf(li);
+          if (k >= 0) c.st.dc.splice(k, 1); else c.st.dc.push(li);
+          render(c);
+          Alt.changed(c);
+        });
+      });
+    }
+    function render(c) {
+      const p = c.p, n = p.n, st = c.st, bad = showWrong(c);
+      const counts = new Array(n + 1).fill(0);
+      $('alt').querySelectorAll('.tw-cell').forEach(function (b) {
+        const i = Number(b.dataset.i), v = st.v[i];
+        const wrong = bad && v && v !== p.solution[i];
+        if (v && !wrong) counts[v]++;
+        b.classList.toggle('given', !!p.givens[i]);
+        b.classList.toggle('empty', !v);
+        b.classList.toggle('selected', i === sel && !c.solved);
+        b.classList.toggle('same', held > 0 && v === held);
+        b.classList.toggle('wrong', !!wrong);
+        b.classList.toggle('hinted', st.h.indexOf(i) >= 0);
+        b.classList.toggle('placed', i === last);
+        const html = v ? tower(v) : '';
+        if (b._h !== html || i === last) { b.innerHTML = html; b._h = html; }
+        b.setAttribute('aria-label', 'Rij ' + (Math.floor(i / n) + 1) + ', kolom ' + (i % n + 1) + ': ' + (v ? 'toren van ' + v : 'leeg'));
+      });
+      last = -1;
+      const lines = P.towerLines(n);
+      $('alt').querySelectorAll('.tw-clue[data-li]').forEach(function (b) {
+        const li = Number(b.dataset.li), vals = lines[li].cells.map(function (i) { return st.v[i]; });
+        const full = vals.every(Boolean), seen = full ? P.visible(vals) : 0;
+        b.classList.toggle('ok', full && seen === p.clueList[li]);
+        b.classList.toggle('bad', full && seen !== p.clueList[li] && bad);
+        b.classList.toggle('done', st.dc.indexOf(li) >= 0);
+      });
+      $('alt').querySelectorAll('.tw-palette .pick').forEach(function (b) {
+        const v = Number(b.dataset.v);
+        b.setAttribute('aria-pressed', held === v ? 'true' : 'false');
+        if (!v) return;
+        const left = n - counts[v], badge = b.querySelector('.left');
+        badge.textContent = left > 0 ? left : '✓';
+        badge.classList.toggle('done', left <= 0);
+      });
+    }
+    function tapCell(c, i) {
+      if (c.solved) return;
+      sel = i;
+      if (held !== null && editable(c, i)) { if (held === 0) erase(c, i); else place(c, i, held); return; }
+      if (!editable(c, i)) setBubble('Deze toren stond er al. Die mag je niet veranderen.');
+      else if (held === null) setBubble('Welke toren hoort hier? Kies er een hieronder.');
+      render(c);
+    }
+    function tapPick(c, v) {
+      if (c.solved) return;
+      const fillable = editable(c, sel) && (v === 0 ? !!c.st.v[sel] : true);
+      if (fillable && held === null) { const t = sel; sel = -1; if (v === 0) erase(c, t); else place(c, t, v); return; }
+      held = held === v ? null : v;
+      if (held === 0) setBubble('Tik op een toren in de puzzel om hem weg te gummen.');
+      else if (held) setBubble('Tik nu op een vakje voor de toren van ' + held + '.');
+      render(c);
+    }
+    function conflict(c, i, v) {
+      const n = c.p.n, r = Math.floor(i / n), col = i % n;
+      for (let k = 0; k < n; k++) {
+        if (k !== col && c.st.v[r * n + k] === v) return { cell: r * n + k, where: 'deze rij' };
+        if (k !== r && c.st.v[k * n + col] === v) return { cell: k * n + col, where: 'deze kolom' };
+      }
+      return null;
+    }
+    function place(c, i, v) {
+      if (c.st.v[i] === v) { render(c); return; }
+      const clash = conflict(c, i, v);
+      c.st.v[i] = v;
+      last = i;
+      c.reveal = false;
+      if (v !== c.p.solution[i]) {
+        Alt.mistake(c);
+        if (settings.showMistakes) {
+          sounds.oops();
+          if (clash) {
+            setBubble('Oei! Er staat al een toren van ' + v + ' in ' + clash.where + '.', 'oops');
+            flashEl($('alt').querySelector('.tw-cell[data-i="' + clash.cell + '"]'));
+          } else setBubble('Hmm, die toren past hier niet. Tel nog eens hoeveel torens je vanaf de rand ziet.', 'oops');
+        } else sounds.pop();
+      } else { sounds.pop(); Alt.cheer(c); }
+      after(c);
+    }
+    function erase(c, i) {
+      if (!c.st.v[i]) { render(c); return; }
+      c.st.v[i] = 0;
+      c.reveal = false;
+      sounds.erase();
+      setBubble('Weg is ie!');
+      after(c);
+    }
+    function after(c) {
+      const p = c.p;
+      if (c.st.v.every(function (v, i) { return v === p.solution[i]; })) { sel = -1; held = null; render(c); Alt.won(c); return; }
+      if (c.st.v.every(Boolean)) {
+        c.reveal = true;
+        const bad = c.st.v.filter(function (v, i) { return v !== p.solution[i]; }).length;
+        setBubble(bad === 1 ? 'Bijna! Eén toren staat nog niet goed. Zie je het rode vakje?' : 'Bijna! ' + bad + ' torens staan nog niet goed. Kijk naar de rode vakjes.', 'oops');
+      }
+      render(c);
+      Alt.changed(c);
+    }
+    function hint(c) {
+      const p = c.p, n = p.n;
+      const open = [];
+      c.st.v.forEach(function (v, i) { if (v !== p.solution[i]) open.push(i); });
+      if (!open.length) return;
+      const known = c.st.v.map(function (v, i) { return v === p.solution[i] ? v : 0; });
+      const res = P.solveTowers(n, p.clueList, known, 'simpel');
+      const sure = open.filter(function (i) { const m = res.cand[i]; return !res.broken && m && (m & (m - 1)) === 0; });
+      let i, why;
+      if (open.indexOf(sel) >= 0) { i = sel; why = sure.indexOf(sel) >= 0 ? 'alleen ' : ''; }
+      else if (sure.length) { i = sure[Math.floor(Math.random() * sure.length)]; why = 'alleen '; }
+      else { i = open[Math.floor(Math.random() * open.length)]; why = ''; }
+      const v = p.solution[i];
+      c.st.v[i] = v;
+      if (c.st.h.indexOf(i) < 0) c.st.h.push(i);
+      Alt.hinted(c);
+      sel = i;
+      last = i;
+      sounds.hint();
+      setBubble(why ? 'Kijk, hier past alleen een toren van ' + v + '!' : 'Kijk, hier hoort een toren van ' + v + '.', 'yay');
+      after(c);
+    }
+    return { init: init, dump: dump, build: build, render: render, hint: hint, hasProgress: hasProgress, intro: intro, winText: winText };
+  })();
+
+  // ---- logigram
+  Alt.UI.logigram = (function () {
+    let tool = 1; // 1 = ✘, 2 = ✔
+    let last = '';
+    function init(p, s) {
+      const k = p.people.length;
+      const st = { m: p.cats.map(function () { return p.people.map(function () { return new Array(k).fill(0); }); }), dc: [], h: [] };
+      if (s && Array.isArray(s.m) && s.m.length === p.cats.length) {
+        s.m.forEach(function (g, ci) {
+          if (!Array.isArray(g) || g.length !== k) return;
+          g.forEach(function (row, pp) { if (Array.isArray(row) && row.length === k) st.m[ci][pp] = row.map(function (x) { return x === 1 || x === 2 ? x : 0; }); });
+        });
+      }
+      if (s && Array.isArray(s.dc)) st.dc = s.dc.slice();
+      if (s && Array.isArray(s.h)) st.h = s.h.slice();
+      return st;
+    }
+    function dump(c) { return c.st; }
+    function hasProgress(c) { return c.st.m.some(function (g) { return g.some(function (r) { return r.some(Boolean); }); }); }
+    function intro(c) { return 'Word een speurneus! Lees de aanwijzingen en zet ✘ en ✔ in ' + (c.p.cats.length > 1 ? 'de rasters' : 'het raster') + '. Wie heeft wat?'; }
+    function winText() { return 'Opgelost, speurneus!'; }
+    function auto(c, ci, pp, i) {
+      const m = c.st.m[ci];
+      if (m[pp][i]) return false;
+      return m[pp].indexOf(2) >= 0 || m.some(function (row) { return row[i] === 2; });
+    }
+    function isWrong(c, ci, pp, i) {
+      const v = c.st.m[ci][pp][i], yes = c.p.solution[ci][pp] === i;
+      return (v === 2 && !yes) || (v === 1 && yes);
+    }
+    function howto(p) {
+      return '<details class="howto"><summary>Hoe werkt een logigram?</summary><div>' +
+        '<p>Elk kind heeft er precies één, en geen twee kinderen hebben hetzelfde.</p>' +
+        '<p>Staat er "' + p.people[0] + ' heeft geen hond"? Kies dan <b>✘</b> en tik op het vakje van ' + p.people[0] + ' en de hond.</p>' +
+        '<p>Staat er in een rij overal een ✘, behalve op één plek? Dan weet je het: zet daar een <b>✔</b>. Dat werkt ook in een kolom.</p>' +
+        '<p>Een ✔ maakt de rest van die rij en kolom vanzelf ✘.</p>' +
+        (p.cats.length > 1 ? '<p>Twee rasters? "Het kind met de hond draagt de rode trui" betekent: de hond en de rode trui horen bij hetzelfde kind. Weet je wie de hond heeft, dan weet je ook wie de rode trui draagt.</p>' : '') +
+        '<p>Tik op een aanwijzing om hem af te strepen als je hem gebruikt hebt.</p></div></details>';
+    }
+    function build(c) {
+      tool = 1; last = '';
+      const p = c.p;
+      let h = '<div class="lg"><section class="lg-clues" aria-label="Aanwijzingen"><p class="lg-head"><span aria-hidden="true">🔍</span> Aanwijzingen</p><ol>' +
+        p.clues.map(function (cl, x) { return '<li><button type="button" class="lg-clue" data-x="' + x + '">' + cl.text + '</button></li>'; }).join('') +
+        '</ol><p class="lg-tip">Klaar met een aanwijzing? Tik erop om hem af te strepen.</p></section>' +
+        '<div class="tool-row" role="group" aria-label="Wat zet je neer?">' +
+        '<button type="button" class="tool" data-tool="1"><span class="mk" aria-hidden="true">✘</span> Kan niet</button>' +
+        '<button type="button" class="tool" data-tool="2"><span class="mk" aria-hidden="true">✔</span> Dat is het!</button></div>';
+      p.cats.forEach(function (cat, ci) {
+        h += '<div class="lg-grid"><table><caption>' + cat.label + '</caption><thead><tr><td></td>' +
+          cat.items.map(function (it) { return '<th scope="col"><span class="lg-ico" aria-hidden="true">' + it.e + '</span><small>' + it.n + '</small></th>'; }).join('') +
+          '</tr></thead><tbody>' + p.people.map(function (name, pp) {
+            return '<tr><th scope="row">' + name + '</th>' + cat.items.map(function (it, i) {
+              return '<td><button type="button" class="lg-cell" data-c="' + ci + '" data-p="' + pp + '" data-i="' + i + '"></button></td>';
+            }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      });
+      h += howto(p) + '</div>';
+      $('alt').innerHTML = h;
+      $('alt').querySelectorAll('.lg-clue').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const x = Number(b.dataset.x), k = c.st.dc.indexOf(x);
+          if (k >= 0) c.st.dc.splice(k, 1); else c.st.dc.push(x);
+          render(c);
+          Alt.changed(c);
+        });
+      });
+      $('alt').querySelectorAll('.tool').forEach(function (b) {
+        b.addEventListener('click', function () {
+          tool = Number(b.dataset.tool);
+          setBubble(tool === 2 ? 'Tik op het vakje waarvan je zeker weet dat het klopt.' : 'Tik op een vakje dat niet kan.');
+          render(c);
+        });
+      });
+      $('alt').querySelectorAll('.lg-cell').forEach(function (b) {
+        b.addEventListener('click', function () { tap(c, Number(b.dataset.c), Number(b.dataset.p), Number(b.dataset.i)); });
+      });
+    }
+    function render(c) {
+      const p = c.p, bad = showWrong(c);
+      $('alt').querySelectorAll('.lg-cell').forEach(function (b) {
+        const ci = Number(b.dataset.c), pp = Number(b.dataset.p), i = Number(b.dataset.i);
+        const v = c.st.m[ci][pp][i], a = auto(c, ci, pp, i), key = ci + '-' + pp + '-' + i;
+        b.textContent = v === 2 ? '✔' : v === 1 || a ? '✘' : '';
+        b.classList.toggle('yes', v === 2);
+        b.classList.toggle('no', v === 1);
+        b.classList.toggle('auto', a);
+        b.classList.toggle('wrong', bad && isWrong(c, ci, pp, i));
+        b.classList.toggle('hinted', c.st.h.indexOf(key) >= 0);
+        b.classList.toggle('placed', key === last);
+        b.setAttribute('aria-label', p.people[pp] + ' en ' + p.cats[ci].items[i].n + ': ' + (v === 2 ? 'ja' : v === 1 || a ? 'nee' : 'nog niet bekend'));
+      });
+      last = '';
+      $('alt').querySelectorAll('.lg-clue').forEach(function (b) { b.classList.toggle('done', c.st.dc.indexOf(Number(b.dataset.x)) >= 0); });
+      $('alt').querySelectorAll('.tool').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.tool) === tool ? 'true' : 'false'); });
+    }
+    function tap(c, ci, pp, i) {
+      if (c.solved) return;
+      const m = c.st.m[ci];
+      if (auto(c, ci, pp, i)) { setBubble('Hier kan het niet: er staat al een ✔ in deze rij of kolom.'); return; }
+      if (c.st.h.indexOf(ci + '-' + pp + '-' + i) >= 0) { setBubble('Deze heb ik je al verteld. Die klopt!'); return; }
+      const nv = m[pp][i] === tool ? 0 : tool;
+      m[pp][i] = nv;
+      last = ci + '-' + pp + '-' + i;
+      c.reveal = false;
+      if (nv && isWrong(c, ci, pp, i)) {
+        Alt.mistake(c);
+        if (settings.showMistakes) {
+          sounds.oops();
+          setBubble(nv === 2 ? 'Hmm, dat klopt niet. Lees de aanwijzingen nog eens.' : 'Weet je het zeker? Dat kruisje klopt niet.', 'oops');
+        } else sounds.pop();
+      } else if (nv === 2) { sounds.pop(); Alt.cheer(c); }
+      else if (nv === 1) tone(520, 0.08, 'triangle', 0, 0.08);
+      else sounds.erase();
+      after(c);
+    }
+    function after(c) {
+      const p = c.p, m = c.st.m;
+      const anyWrongYes = m.some(function (g, ci) { return g.some(function (row, pp) { return row.some(function (v, i) { return v === 2 && p.solution[ci][pp] !== i; }); }); });
+      const allYes = m.every(function (g, ci) { return g.every(function (row, pp) { return row[p.solution[ci][pp]] === 2; }); });
+      if (allYes && !anyWrongYes) { render(c); Alt.won(c); return; }
+      const everyRowHasYes = m.every(function (g) { return g.every(function (row) { return row.indexOf(2) >= 0; }); });
+      if (everyRowHasYes) { c.reveal = true; setBubble('Bijna! Er klopt nog iets niet. Kijk naar de rode vakjes.', 'oops'); }
+      render(c);
+      Alt.changed(c);
+    }
+    function hint(c) {
+      const p = c.p, m = c.st.m;
+      for (let ci = 0; ci < p.cats.length; ci++) {
+        for (let pp = 0; pp < p.people.length; pp++) {
+          const sol = p.solution[ci][pp];
+          if (m[ci][pp][sol] === 2) continue;
+          m[ci][pp] = m[ci][pp].map(function (v, i) { return v === 2 ? 0 : i === sol ? 2 : v === 1 ? 1 : 0; });
+          for (let q = 0; q < p.people.length; q++) if (q !== pp && m[ci][q][sol] === 2) m[ci][q][sol] = 0;
+          const key = ci + '-' + pp + '-' + sol;
+          if (c.st.h.indexOf(key) < 0) c.st.h.push(key);
+          last = key;
+          Alt.hinted(c);
+          sounds.hint();
+          setBubble('Kijk: ' + p.people[pp] + ' ' + P.CATEGORIES[p.cats[ci].key].has(p.cats[ci].items[sol]) + '!', 'yay');
+          after(c);
+          return;
+        }
+      }
+    }
+    return { init: init, dump: dump, build: build, render: render, hint: hint, hasProgress: hasProgress, intro: intro, winText: winText };
+  })();
+
+  // ---- nonogram
+  Alt.UI.nonogram = (function () {
+    let tool = 1; // 1 = kleuren, 2 = kruisje
+    let drag = null;
+    function init(p, s) {
+      const n = p.rows * p.cols;
+      const st = { g: p.givens.slice(), h: [] }; // 0 leeg, 1 gekleurd, 2 kruisje
+      if (s && Array.isArray(s.g) && s.g.length === n) st.g = s.g.map(function (x, i) { return p.givens[i] || (x === 1 || x === 2 ? x : 0); });
+      if (s && Array.isArray(s.h)) st.h = s.h.slice();
+      return st;
+    }
+    function dump(c) { return c.st; }
+    function locked(c, i) { return !!c.p.givens[i] || c.st.h.indexOf(i) >= 0; }
+    function hasProgress(c) { return c.st.g.some(function (v, i) { return v && !c.p.givens[i]; }); }
+    function intro(c) {
+      return 'Kleur de vakjes! De getallen zeggen hoeveel vakjes achter elkaar gekleurd zijn. Welk plaatje zit erin verstopt?' +
+        (c.p.givens.some(Boolean) ? ' Een paar vakjes heb ik al voor je gedaan.' : '');
+    }
+    function winText(c) { return 'Het is een ' + c.p.name + '! ' + c.p.emoji; }
+    function wrongAt(c, i) { const v = c.st.g[i], sol = c.p.solution[i]; return (v === 1 && !sol) || (v === 2 && sol === 1); }
+    function howto() {
+      return '<details class="howto"><summary>Hoe werkt een nonogram?</summary><div>' +
+        '<p>De getallen naast een rij zeggen welke stukken je kleurt, van links naar rechts. <b>3 1</b> betekent: eerst 3 vakjes achter elkaar, dan minstens één leeg vakje, dan nog 1 vakje.</p>' +
+        '<p>Bij een kolom lees je van boven naar beneden.</p>' +
+        '<p>Weet je zeker dat een vakje leeg blijft? Kies <b>✘</b> en zet er een kruisje in.</p>' +
+        '<p>Tip: begin bij de grote getallen. Een "5" in een rij van 5 vakjes betekent: alles kleuren!</p>' +
+        '<p>Veeg met je vinger over de vakjes om er veel tegelijk te kleuren. Een getal wordt grijs als die rij of kolom klopt.</p></div></details>';
+    }
+    function build(c) {
+      tool = 1; drag = null;
+      const p = c.p;
+      let h = '<div class="tool-row" role="group" aria-label="Wat doe je?">' +
+        '<button type="button" class="tool" data-tool="1"><span class="sw" aria-hidden="true"></span> Kleuren</button>' +
+        '<button type="button" class="tool" data-tool="2"><span class="mk" aria-hidden="true">✘</span> Kruisje</button></div>' +
+        '<div class="ng-shell"><div class="ng" style="--cols: ' + p.cols + '; --pic: ' + p.color + '" role="grid" aria-label="Nonogram">' +
+        '<span aria-hidden="true"></span>' +
+        p.colClues.map(function (cl, x) { return '<span class="ng-cc" data-col="' + x + '">' + cl.map(function (n) { return '<b>' + n + '</b>'; }).join('') + '</span>'; }).join('');
+      for (let r = 0; r < p.rows; r++) {
+        h += '<span class="ng-rc" data-row="' + r + '">' + p.rowClues[r].map(function (n) { return '<b>' + n + '</b>'; }).join('') + '</span>';
+        for (let col = 0; col < p.cols; col++) {
+          const i = r * p.cols + col;
+          h += '<button type="button" class="ng-cell' + (col && col % 5 === 0 ? ' l5' : '') + (r && r % 5 === 0 ? ' t5' : '') + '" role="gridcell" data-i="' + i + '"></button>';
+        }
+      }
+      h += '</div></div>' + howto();
+      $('alt').innerHTML = h;
+      $('alt').querySelectorAll('.tool').forEach(function (b) {
+        b.addEventListener('click', function () {
+          tool = Number(b.dataset.tool);
+          setBubble(tool === 2 ? 'Tik op de vakjes die leeg blijven.' : 'Tik of veeg over de vakjes die je wilt kleuren.');
+          render(c);
+        });
+      });
+      const grid = $('alt').querySelector('.ng');
+      const cellAt = function (e) {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        return el && el.closest ? el.closest('.ng-cell') : null;
+      };
+      grid.addEventListener('pointerdown', function (e) {
+        const cell = e.target.closest && e.target.closest('.ng-cell');
+        if (!cell || c.solved || (e.button !== undefined && e.button > 0)) return;
+        e.preventDefault();
+        start(c, Number(cell.dataset.i));
+        try { grid.setPointerCapture(e.pointerId); } catch (err) { /* niet nodig */ }
+      });
+      grid.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        const cell = cellAt(e);
+        if (cell) apply(c, Number(cell.dataset.i));
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { grid.addEventListener(t, function () { end(c); }); });
+      // Met het toetsenbord (Enter/spatie) komt er alleen een click zonder pointer.
+      grid.addEventListener('click', function (e) {
+        const cell = e.target.closest && e.target.closest('.ng-cell');
+        if (cell && e.detail === 0 && !c.solved) { start(c, Number(cell.dataset.i)); end(c); }
+      });
+    }
+    function start(c, i) {
+      if (locked(c, i)) {
+        drag = null;
+        setBubble('Dit vakje stond er al. Dat klopt!');
+        return;
+      }
+      const cur = c.st.g[i];
+      drag = { target: cur === tool ? 0 : tool, from: cur, bad: false, changed: false };
+      apply(c, i);
+    }
+    function apply(c, i) {
+      if (!drag || locked(c, i)) return;
+      const cur = c.st.g[i];
+      if (cur === drag.target) return;
+      if (drag.target === 0 ? cur !== drag.from : cur !== 0 && cur !== drag.from) return;
+      c.st.g[i] = drag.target;
+      drag.changed = true;
+      if (drag.target && wrongAt(c, i)) drag.bad = true;
+      render(c);
+    }
+    function end(c) {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      if (!d.changed) return;
+      c.reveal = false;
+      if (d.bad) {
+        Alt.mistake(c);
+        if (settings.showMistakes) {
+          sounds.oops();
+          setBubble(d.target === 1 ? 'Oeps, dit vakje hoort niet bij het plaatje.' : 'Weet je het zeker? Dit vakje moet gekleurd worden.', 'oops');
+        } else sounds.pop();
+      } else if (d.target === 1) { sounds.pop(); }
+      else if (d.target === 2) tone(520, 0.08, 'triangle', 0, 0.08);
+      else sounds.erase();
+      after(c);
+    }
+    function after(c) {
+      const p = c.p;
+      if (c.st.g.every(function (v, i) { return (v === 1) === (p.solution[i] === 1); })) {
+        c.solved = true;
+        render(c);
+        setBubble(winText(c), 'yay', true);
+        Alt.changed(c);
+        setTimeout(function () { Alt.won(c); }, reduceMotion() ? 200 : 1500);
+        return;
+      }
+      render(c);
+      Alt.changed(c);
+    }
+    function render(c) {
+      const p = c.p, bad = showWrong(c), C = p.cols;
+      $('alt').querySelectorAll('.ng-cell').forEach(function (b) {
+        const i = Number(b.dataset.i), v = c.st.g[i];
+        b.classList.toggle('f', v === 1);
+        b.classList.toggle('x', v === 2);
+        b.classList.toggle('given', !!p.givens[i]);
+        b.classList.toggle('hinted', c.st.h.indexOf(i) >= 0);
+        b.classList.toggle('wrong', bad && !c.solved && wrongAt(c, i));
+        b.setAttribute('aria-label', 'Rij ' + (Math.floor(i / C) + 1) + ', kolom ' + (i % C + 1) + ': ' + (v === 1 ? 'gekleurd' : v === 2 ? 'kruisje' : 'leeg'));
+      });
+      const same = function (a, b) { return a.length === b.length && a.every(function (x, k) { return x === b[k]; }); };
+      $('alt').querySelectorAll('.ng-rc').forEach(function (el) {
+        const r = Number(el.dataset.row);
+        el.classList.toggle('done', same(P.lineClue(c.st.g.slice(r * C, r * C + C).map(function (v) { return v === 1 ? 1 : 0; })), p.rowClues[r]));
+      });
+      $('alt').querySelectorAll('.ng-cc').forEach(function (el) {
+        const col = Number(el.dataset.col), line = [];
+        for (let r = 0; r < p.rows; r++) line.push(c.st.g[r * C + col] === 1 ? 1 : 0);
+        el.classList.toggle('done', same(P.lineClue(line), p.colClues[col]));
+      });
+      $('alt').querySelector('.ng').classList.toggle('won', c.solved);
+      $('alt').querySelectorAll('.tool').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.tool) === tool ? 'true' : 'false'); });
+    }
+    function hint(c) {
+      const p = c.p;
+      const need = function (i) { return p.solution[i] ? c.st.g[i] !== 1 : c.st.g[i] === 1; };
+      const known = c.st.g.map(function (v, i) { return v === 1 && p.solution[i] ? 1 : v === 2 && !p.solution[i] ? 0 : -1; });
+      const res = P.solveNono(p.rowClues, p.colClues, known, 1);
+      let pool = res.deduced.filter(function (i) { return need(i) || (p.solution[i] === 0 && c.st.g[i] === 0); });
+      const fills = pool.filter(function (i) { return p.solution[i] === 1; });
+      if (fills.length) pool = fills;
+      if (!pool.length) {
+        pool = [];
+        c.st.g.forEach(function (v, i) { if (need(i)) pool.push(i); });
+      }
+      if (!pool.length) return;
+      const i = pool[Math.floor(Math.random() * pool.length)];
+      c.st.g[i] = p.solution[i] ? 1 : 2;
+      if (c.st.h.indexOf(i) < 0) c.st.h.push(i);
+      Alt.hinted(c);
+      sounds.hint();
+      const r = Math.floor(i / p.cols) + 1, col = i % p.cols + 1;
+      setBubble(p.solution[i] ? 'Kijk naar rij ' + r + ': dit vakje hoort bij het plaatje!' : 'Kijk naar rij ' + r + ', kolom ' + col + ': dit vakje blijft leeg. Ik zet er een kruisje in.', 'yay');
+      after(c);
+    }
+    return { init: init, dump: dump, build: build, render: render, hint: hint, hasProgress: hasProgress, intro: intro, winText: winText };
+  })();
+
+  // ---- ouderscherm: andere puzzels
+  function parentGamesHtml() {
+    const played = GAME_ORDER.filter(function (g) { return xlog.games.some(function (x) { return x.g === g; }); });
+    if (!played.length) return '';
+    return '<section><h3>Andere puzzels</h3><p class="parent-sub" style="margin: -4px 0 10px !important">Hier meet Puzzelpret niet of Evi weet of gokt. Je ziet hoeveel ze oploste, hoe lang het duurde en hoe vaak ze een fout maakte of hulp vroeg.</p><div class="game-list">' +
+      played.map(function (g) {
+        const list = xlog.games.filter(function (x) { return x.g === g; });
+        const done = list.filter(function (x) { return x.solved; });
+        const dur = median(done.map(function (x) { return Math.min(3600000, x.end - x.start); }));
+        const avg = function (f) { return list.length ? (list.reduce(function (t, x) { return t + (x[f] | 0); }, 0) / list.length).toFixed(1).replace('.', ',') : '0'; };
+        const perLevel = LEVELS3.map(function (l) { return STARS[l] + ' ' + done.filter(function (x) { return x.level === l; }).length; }).join(' · ');
+        return '<div class="game-row"><div class="game-meta"><b>' + GAMES[g].icon + ' ' + GAMES[g].name + '</b><span>' + done.length + ' van de ' + list.length + ' opgelost</span>' +
+          (done.length ? '<span>meestal ' + fmtDur(dur) + '</span>' : '') + '</div>' +
+          '<p class="stack-nums">Opgelost per niveau: ' + perLevel + ' · gemiddeld ' + avg('mistakes') + ' fouten en ' + avg('hints') + ' keer hulp per puzzel</p></div>';
+      }).join('') + '</div></section>';
+  }
+  function parentLocksHtml() {
+    return '<fieldset class="lock-group game-locks"><legend>Andere puzzels</legend>' +
+      '<p class="parent-sub" style="margin: -4px 0 4px !important">Een puzzel gaat vanzelf open als Evi genoeg sudoku\'s heeft opgelost. Je kunt hem ook nu al openzetten of op slot houden.</p>' +
+      GAME_ORDER.map(function (g) {
+        const pr = unlockProgress(g), earned = !!settings.earned[g] || pr.left === 0, l = gameLock(g);
+        return '<div class="game-lock"><label for="gl-' + g + '"><span aria-hidden="true">' + GAMES[g].icon + '</span> ' + GAMES[g].name + '</label>' +
+          '<select id="gl-' + g + '" data-game="' + g + '">' +
+          '<option value="auto"' + (l === 'auto' ? ' selected' : '') + '>Vanzelf</option>' +
+          '<option value="open"' + (l === 'open' ? ' selected' : '') + '>Nu al open</option>' +
+          '<option value="dicht"' + (l === 'dicht' ? ' selected' : '') + '>Op slot</option></select>' +
+          '<small>' + (earned ? 'Al vrijgespeeld met sudoku\'s.' : 'Gaat vanzelf open na ' + needText(g) + '. Nu: ' + pr.have + ' van de ' + pr.need + '.') + '</small></div>';
+      }).join('') + '<p class="saved" id="game-lock-saved" role="status"></p></fieldset>';
+  }
+  function bindParentLocks() {
+    document.querySelectorAll('.game-lock select').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        const g = sel.dataset.game;
+        settings.gameLocks[g] = sel.value;
+        persist();
+        buildModes();
+        refreshPages();
+        $('game-lock-saved').textContent = 'Opgeslagen. ' + GAMES[g].name + ': ' + (sel.value === 'open' ? 'staat open.' : sel.value === 'dicht' ? 'zit op slot.' : 'gaat vanzelf open.');
+      });
+    });
+  }
+
   // ------------------------------------------------------------ start
   function boot(data) {
     const snap = data && data.game ? data : null;
     if (snap && Array.isArray(snap.stickers)) stickers = normalizeStickers(snap.stickers);
     if (snap && snap.settings) Object.assign(settings, snap.settings);
+    if (snap && snap.alt) Alt.setSaves(snap.alt);
+    if (settings.mode !== 'sudoku' && (!GAMES[settings.mode] || !isUnlocked(settings.mode))) settings.mode = 'sudoku';
     if (settings.theme === 'kerst' && !isKerstSeason()) settings.theme = 'dieren';
     PAGES = pagesNow();
     buildThemeChoices();
@@ -2550,16 +3809,19 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
     const parsed = restore && S.parseCode(restore.code);
     if (parsed && (parsed.size === 4 || parsed.size === 6)) startGame(parsed.size, parsed.level, parsed.seed, restore);
     else startGame(settings.size, settings.level, Math.floor(Math.random() * 1e6));
+    buildModes();
+    if (settings.mode !== 'sudoku') setMode(settings.mode);
     // Tot en met kerstavond tipt het uiltje de kerstplaatjes (niet midden in een puzzel).
-    if (isBeforeChristmas() && settings.theme !== 'kerst' && !hasProgress() && !solved) {
+    if (settings.mode === 'sudoku' && isBeforeChristmas() && settings.theme !== 'kerst' && !hasProgress() && !solved) {
       setBubble('Het is bijna kerst! 🎄 Wil je met <b>kerstplaatjes</b> spelen?' +
         '<span class="ask"><button class="mini-btn" type="button" id="ask-kerst">Ja, kerst!</button></span>', 'yay');
       $('ask-kerst').addEventListener('click', function () { $('theme-kerst').click(); });
     }
+    checkUnlocks();
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function () {
-    return { settings: settings, stickers: stickers, game: game && { code: game.code, values: values, hinted: [...hinted], mistakes: mistakes, hints: hints, solved: solved } };
+    return { settings: settings, stickers: stickers, alt: Alt.save(), game: game && { code: game.code, values: values, hinted: [...hinted], mistakes: mistakes, hints: hints, solved: solved } };
   });
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 })();

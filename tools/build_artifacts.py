@@ -19,8 +19,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def strip(src, out, links):
     s = open(os.path.join(ROOT, src), encoding='utf-8').read()
-    head = re.search(r'<head>(.*?)</head>', s, re.S).group(1)
-    body = re.search(r'<body>(.*?)</body>', s, re.S).group(1)
+    # Neem de echte <head> en <body>: die staan aan het begin van een regel. Zo telt een
+    # '<body>' in een commentaar of tekst niet mee (dat ging op 20 dec mis).
+    head = re.search(r'^<head>\n(.*?)^</head>', s, re.S | re.M).group(1)
+    body = re.search(r'^<body[^>\n]*>\n(.*?)^</body>', s, re.S | re.M).group(1)
+    if '</style>' in body.split('<style>')[0] or body.lstrip().startswith(('-', '*', '}')):
+        sys.exit('Body lijkt midden in de opmaak te beginnen in %s; build afgebroken.' % src)
     head = re.sub(r'<meta charset[^>]*>\s*', '', head)
     head = re.sub(r'<meta name="viewport"[^>]*>\s*', '', head)
     for a, b in links.items():

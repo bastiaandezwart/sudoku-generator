@@ -134,6 +134,8 @@ Bastiaan vroeg om puzzels naast sudoku. Evi leest goed en mag uitgedaagd worden;
 
 ## Valkuilen
 
+- **Buildscript en `<body>`:** `tools/build_artifacts.py` neemt alleen een `<head>`/`<body>` aan het begin van een regel, en stopt als de body midden in de opmaak lijkt te beginnen. Op 20 december stond `<body>` in een CSS-commentaar; daardoor kwam een stuk CSS als tekst op de pagina (versie 18, hersteld in 19). Zet nooit `<body>` letterlijk in commentaar of tekst, en bekijk een build altijd in de browser voordat je hem online zet. Een vergelijking van gesorteerde regels ziet dubbele stukken niet.
+
 - **Artifact-viewer:** `window.print()`, `alert` en `confirm` werken daar niet. Bevestigingen zijn daarom "tik nog eens"-knoppen. Opslag in `localStorage` hoort bij één apparaat en browser.
 - **Headless screenshots:** een element-screenshot van het boek toont soms de reservekaft, door de 3D-transforms. Een screenshot van de hele pagina toont het echt. Het kaftplaatje werkt wel.
 - **Volgorde in de DOM:** de cellen staan per blok in de DOM. Gebruik `.cell[data-index="i"]`, niet `nth(i)`.

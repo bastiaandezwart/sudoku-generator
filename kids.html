@@ -797,7 +797,7 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .mode .need { font-size: 0.75rem; font-weight: 500; }
 .mode.fresh { animation: fresh 0.9s ease-in-out 3; }
 @keyframes fresh { 50% { transform: scale(1.08); box-shadow: 0 0 0 4px var(--sun); } }
-/* Zonder data-mode (online haalt het build-script de <body>-tag weg) is het sudoku. */
+/* Zonder data-mode (online haalt het build-script de body-tag weg) is het sudoku. */
 body[data-mode]:not([data-mode="sudoku"]) .sudoku-only { display: none !important; }
 body:not([data-mode]) .alt-only, body[data-mode="sudoku"] .alt-only { display: none !important; }
 body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: minmax(0, 1fr); }

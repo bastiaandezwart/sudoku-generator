@@ -23,7 +23,7 @@ Lees dit voordat je verder bouwt. `README.md` beschrijft het product voor gebrui
 | Kinderversie | `kids.html` (± 1900 regels: CSS, HTML en JS in één bestand) |
 | Volwassenversie | `index.html` |
 | Kaftplaatje | `assets/kaft-evi.webp` (72 KB) en `assets/kaft-evi.jpg` (reserve), 1000×1241 |
-| Unit tests | `node test.js` (180 puzzels: uniek, geldig, juiste niveaus) en `node test-puzzels.js` (246 andere puzzels: uniek en zonder gokken op te lossen) |
+| Unit tests | `node test.js` (180 puzzels: uniek, geldig, juiste niveaus) en `node test-puzzels.js` (246 andere puzzels: uniek en zonder gokken op te lossen, plus 180 rekenrondjes) |
 | Browsertests | `tests/e2e/` (zie de README daar) |
 | Online versies klaarmaken | `python3 tools/build_artifacts.py <map>` |
 
@@ -105,6 +105,20 @@ Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes moge
 ### Boek en kaft
 - Acht bladzijden: kaft, 4×4 ★ ★★ ★★★, 6×6 ★ ★★ ★★★, kerst. Daarna drie bladzijden per open andere puzzel. Er zijn knoppen per deel (4×4 | 6×6 | puzzels) en tabbladen per niveau; bladeren kan ook door te vegen.
 - De kaft is Evi's eigen plaatje (gemaakt met Gemini, met de titel "Het stickerboek van Evi" erin). De getekende SVG-kaft eronder verschijnt alleen als het plaatje niet laadt.
+
+## Sommen (december 2026)
+
+Evi (groep 2) vindt sommen leuk. Daarom staat er een tegel **🧮 Sommen** in Puzzelpret. Die is altijd open: `GAMES.sommen.need` is `null`, en `LOCKED_GAMES` (alleen spellen met een `need`) bepaalt het slot, het vrijspeelfeest en de ouderinstellingen.
+
+- Generator: `generate('sommen', level, seed)` in `puzzels.js` geeft een rekenrondje van 10 sommen `{a, b, op, ans, c, missing, thing}`. Instellingen per niveau staan in `SOM_SETUP`:
+  - ★: erbij en eraf tot 5 (6 + en 4 −), met een verhaaltje ("Er zijn 3 🐤. Er komen er 2 bij…") en plaatjes; doorgestreepte plaatjes bij eraf; knoppen 0 tot 5 met stipjes;
+  - ★★: tot 10 (5 + en 5 −) in een tienveld (vijfstructuur): roze = eerste getal, blauw = erbij, doorgestreept = eraf;
+  - ★★★: tot 10 met alleen cijfers, 3 sommen met een gat (4 + ? = 7) en soms een uitkomst 0. Het tienveld komt pas bij Help mij.
+  - Geen dubbele sommen in een rondje; het rondje begint altijd met een erbij-som. `'sommen'` staat achteraan in `GAMES` van `puzzels.js`, zodat de codes van de andere puzzels niet veranderden.
+- Spel: `Alt.UI.sommen` in `kids.html`. Een fout geeft een tip (bijvoorbeeld "Er komen er juist bij, dus het worden er méér dan 3!") en het geprobeerde getal wordt vaag. **Help mij** werkt in twee stappen: eerst telt het uiltje mee (genummerde rondjes met tikjes), daarna wijst het het antwoord aan. Evi tikt het antwoord altijd zelf in.
+- Stippen bovenaan: ⭐ = in één keer goed, ✓ = met een fout of hulp. Hartjes zoals bij de andere puzzels: fouten plus hulp.
+- Stickers: `sommen-makkelijk` (eten), `sommen-gemiddeld` (voertuigen en vakantie), `sommen-moeilijk` (weer en spelletjes); vorm `.sticker.game-sommen`.
+- Test: `node tests/e2e/sommen-check.js <map>`.
 
 ## Andere puzzels (december 2026)
 

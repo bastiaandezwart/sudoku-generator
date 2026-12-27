@@ -142,6 +142,34 @@ for (const level of P.LEVELS) {
   assert.strictEqual(pics.length * 1, Object.keys(seenPics).filter((k) => k.startsWith(level)).length, 'niet alle plaatjes komen voor: ' + level);
 }
 
+// ---------------------------------------------------------------- sommen
+for (const level of P.LEVELS) {
+  const cfg = P.SOM_SETUP[level];
+  for (let seed = 0; seed < 60; seed++) {
+    const p = P.generate('sommen', level, seed);
+    const where = p.code;
+    assert.strictEqual(p.items.length, 10, 'geen 10 sommen ' + where);
+    assert.strictEqual(p.max, cfg.max, where);
+    const keys = new Set();
+    p.items.forEach((it) => {
+      const res = it.op === '+' ? it.a + it.b : it.a - it.b;
+      assert.ok(it.a >= 1 && it.b >= 0 && it.a <= cfg.max && it.b <= cfg.max, 'getal buiten bereik ' + where);
+      assert.ok(res >= 0 && res <= cfg.max, 'uitkomst buiten bereik ' + where + ' ' + JSON.stringify(it));
+      if (it.missing) { assert.strictEqual(it.op, '+'); assert.strictEqual(it.c, res); assert.strictEqual(it.ans, it.b); }
+      else { assert.strictEqual(it.ans, res, where); assert.strictEqual(it.c, res); }
+      if (!cfg.nul) assert.ok(res >= 1 && it.b >= 1, 'nul of +0 op ' + level + ' ' + where);
+      assert.ok(it.thing && it.thing.length, 'geen plaatje ' + where);
+      keys.add(it.op + it.a + ',' + it.b + (it.missing ? '?' : ''));
+    });
+    assert.strictEqual(keys.size, 10, 'dubbele som ' + where);
+    assert.strictEqual(p.items.filter((it) => it.op === '+' && !it.missing).length, cfg.plus, where);
+    assert.strictEqual(p.items.filter((it) => it.op === '-').length, cfg.min, where);
+    assert.strictEqual(p.items.filter((it) => it.missing).length, cfg.gat, where);
+    assert.ok(p.items[0].op === '+' && !p.items[0].missing, 'begint niet met een erbij-som ' + where);
+    checked++;
+  }
+}
+
 // Zelfde code → zelfde puzzel, en de code is terug te lezen.
 for (const game of P.GAMES) {
   assert.deepStrictEqual(P.generate(game, 'moeilijk', 777), P.generate(game, 'moeilijk', 777), 'niet deterministisch: ' + game);
@@ -150,4 +178,4 @@ for (const game of P.GAMES) {
 assert.strictEqual(P.parseCode('4-makkelijk-3'), null);
 assert.strictEqual(P.parseCode('torens-expert-3'), null);
 
-console.log('OK: ' + checked + ' puzzels gecontroleerd (torens, logigram, nonogram: uniek en zonder gokken op te lossen).');
+console.log('OK: ' + checked + ' puzzels gecontroleerd (torens, logigram, nonogram: uniek en zonder gokken op te lossen; sommen: juist en binnen bereik).');

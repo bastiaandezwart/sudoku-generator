@@ -1,5 +1,6 @@
 /*
- * Puzzels voor Puzzelpret naast sudoku: torenpuzzel, logigram en nonogram.
+ * Puzzels voor Puzzelpret naast sudoku: torenpuzzel, logigram en nonogram,
+ * en rekenrondjes met sommen (optellen en aftrekken tot 5 of 10, voor groep 2 en 3).
  *
  * Elke puzzel heeft precies één oplossing en is op te lossen door na te denken,
  * zonder te gokken. Dat controleert een eigen oplosser die alleen regels gebruikt
@@ -15,7 +16,8 @@
   'use strict';
 
   const LEVELS = ['makkelijk', 'gemiddeld', 'moeilijk'];
-  const GAMES = ['torens', 'logigram', 'nonogram'];
+  // Nieuwe spellen achteraan toevoegen: de volgorde zit in de seed, dus anders veranderen bestaande codes.
+  const GAMES = ['torens', 'logigram', 'nonogram', 'sommen'];
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -581,20 +583,75 @@
     };
   }
 
+  // ================================================================ sommen
+  // Een rekenrondje van 10 sommen. Geen echte puzzel met één oplossing, maar wel deterministisch per seed.
+  // ★: erbij en eraf tot 5, met plaatjes en een verhaaltje. ★★: tot 10, in een tienveld (vijfstructuur).
+  // ★★★: tot 10 met alleen cijfers, en een paar sommen met een gat: 4 + ? = 7.
+  const SOM_DINGEN = ['🍎', '🍓', '🐤', '🐟', '🎈', '⭐', '🚗', '🌸', '🐞', '🍪', '🧁', '🐸', '🦋', '🍌', '🐱', '🐶', '🌻', '🍒', '🐝', '🍩'];
+  const SOM_SETUP = {
+    makkelijk: { max: 5, plus: 6, min: 4, gat: 0, nul: false },
+    gemiddeld: { max: 10, plus: 5, min: 5, gat: 0, nul: false },
+    moeilijk: { max: 10, plus: 4, min: 3, gat: 3, nul: true },
+  };
+  function generateSommen(level, seed) {
+    checkLevel(level);
+    seed = normSeed(seed);
+    const cfg = SOM_SETUP[level], rng = makeRng('sommen', level, seed);
+    const pick = function (lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); };
+    const seen = {};
+    const items = [];
+    function add(make, k) {
+      for (let n = 0; n < k; n++) {
+        for (let tries = 0; tries < 200; tries++) {
+          const it = make();
+          const key = it.op + it.a + ',' + it.b + (it.missing ? '?' : '');
+          if (seen[key]) continue;
+          seen[key] = true;
+          items.push(it);
+          break;
+        }
+      }
+    }
+    // Erbij: niet te klein bij tot 10, zodat er echt iets te rekenen valt.
+    add(function () {
+      const c = pick(cfg.max === 5 ? 2 : 4, cfg.max), a = pick(1, c - 1);
+      return { a: a, b: c - a, op: '+', ans: c, c: c, missing: false };
+    }, cfg.plus);
+    // Eraf: de uitkomst is minstens 1, behalve soms bij ★★★ (6 − 6 = 0).
+    add(function () {
+      const a = pick(cfg.max === 5 ? 2 : 3, cfg.max);
+      const b = cfg.nul && rng() < 0.12 ? a : pick(1, a - 1);
+      return { a: a, b: b, op: '-', ans: a - b, c: a - b, missing: false };
+    }, cfg.min);
+    // Met een gat: a + ? = c.
+    add(function () {
+      const c = pick(4, cfg.max), a = pick(1, c - 1);
+      return { a: a, b: c - a, op: '+', ans: c - a, c: c, missing: true };
+    }, cfg.gat);
+    shuffle(items, rng);
+    // Begin met een gewone erbij-som: dat is het fijnste om mee te starten.
+    const first = items.findIndex(function (it) { return it.op === '+' && !it.missing; });
+    if (first > 0) items.unshift(items.splice(first, 1)[0]);
+    const things = shuffle(SOM_DINGEN.slice(), rng);
+    items.forEach(function (it, i) { it.thing = things[i % things.length]; });
+    return { game: 'sommen', level: level, seed: seed, code: 'sommen-' + level + '-' + seed, max: cfg.max, items: items };
+  }
+
   // ================================================================ algemeen
   function generate(game, level, seed) {
     if (game === 'torens') return generateTorens(level, seed);
     if (game === 'logigram') return generateLogigram(level, seed);
     if (game === 'nonogram') return generateNonogram(level, seed);
+    if (game === 'sommen') return generateSommen(level, seed);
     throw new Error('Onbekende puzzel: ' + game);
   }
   function parseCode(code) {
-    const m = /^(torens|logigram|nonogram)-(makkelijk|gemiddeld|moeilijk)-(\d+)$/.exec(String(code || ''));
+    const m = /^(torens|logigram|nonogram|sommen)-(makkelijk|gemiddeld|moeilijk)-(\d+)$/.exec(String(code || ''));
     return m ? { game: m[1], level: m[2], seed: Number(m[3]) } : null;
   }
 
   return {
-    LEVELS: LEVELS, GAMES: GAMES, CATEGORIES: CATEGORIES, PICTURES: PICTURES,
+    LEVELS: LEVELS, GAMES: GAMES, CATEGORIES: CATEGORIES, PICTURES: PICTURES, SOM_SETUP: SOM_SETUP,
     generate: generate, parseCode: parseCode,
     visible: visible, towerLines: towerLines, solveTowers: solveTowers,
     solveLogi: solveLogi, lineClue: lineClue, lineOptions: lineOptions, solveNono: solveNono,

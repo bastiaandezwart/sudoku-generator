@@ -3849,6 +3849,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
         '<p><b>Erbij (+)</b>: er komen er meer bij. Tel alles samen.</p>' +
         '<p><b>Eraf (−)</b>: er gaan er een paar weg (die zijn doorgestreept). Tel wat er overblijft.</p>' +
         '<p>Bij ★★ staan de stippen in een tienveld: een hele rij is 5, het hele veld is 10. Zo zie je snel hoeveel het er zijn.</p>' +
+        '<p><b>Vriendjes van 10</b>: twee getallen die samen 10 zijn, zoals 7 en 3 of 6 en 4. Bij <b>7 + ? = 10</b> zoek je het vriendje van 7. Ken je ze uit je hoofd, dan worden sommen over de 10 makkelijk.</p>' +
         '<p>Bij ★★★ zie je alleen cijfers, tot 20. Tip: maak eerst de 10 vol. 8 + 5 = 8 + 2 + 3 = 13. Bij <b>9 + ? = 14</b> zoek je hoeveel er bij 9 moeten om 14 te krijgen.</p>' +
         '<p>Weet je het niet? Tik op <b>Help mij</b>: het uiltje telt mee. Tik je nog een keer, dan wijst het uiltje het antwoord aan.</p>' +
         '</div></details>';
@@ -3906,6 +3907,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       return 'Er ' + zijn(it.a) + ' ' + it.a + ' ' + e + '. Er ' + (it.b === 1 ? 'gaat' : 'gaan') + ' er ' + it.b + ' weg. Hoeveel ' + e + ' ' + zijn(it.ans) + ' er nog?';
     }
     function askText(c, it) {
+      if (it.tien) return 'Vriendjes van 10: wat maakt samen met ' + it.a + ' precies 10?';
       if (c.level === 'gemiddeld') return it.op === '+' ? 'Erbij: hoeveel stippen zijn het samen?' : 'Eraf: hoeveel stippen blijven er over?';
       return it.missing ? 'Welk getal mist er?' : 'Reken maar uit!';
     }
@@ -3941,7 +3943,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       if (c.level === 'makkelijk') h += '<p class="sm-story">' + storyHtml(it) + '</p>' + picsHtml(it, counting);
       else {
         h += '<p class="sm-ask">' + askText(c, it) + '</p>';
-        if (c.level === 'gemiddeld' || st.help >= 1 || done) h += frameHtml(it, counting, c.p.max);
+        if (c.level === 'gemiddeld' || st.help >= 1 || done) h += frameHtml(it, counting, it.tien ? 10 : c.p.max);
       }
       h += sumHtml(it, done);
       card.innerHTML = h;
@@ -3975,7 +3977,9 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
           if (settings.mode !== 'sommen') return; // weggeklikt: bij terugkomen gaat het verder (of volgt het feest)
           if (st.i >= c.p.items.length) { render(c); Alt.won(c); return; }
           render(c, true);
-          if (c.p.items[st.i].missing && !c.p.items.slice(0, st.i).some(function (x) { return x.missing; })) setBubble('Let op: bij deze som mist er een getal in het midden!');
+          const nx = c.p.items[st.i], before = c.p.items.slice(0, st.i);
+          if (nx.tien && !before.some(function (x) { return x.tien; })) setBubble('Vriendjes van 10! Welk getal maakt samen met ' + nx.a + ' precies 10?' + (c.level === 'gemiddeld' ? ' Kijk hoeveel vakjes er nog leeg zijn.' : ''));
+          else if (nx.missing && !nx.tien && !before.some(function (x) { return x.missing && !x.tien; })) setBubble('Let op: bij deze som mist er een getal in het midden!');
         }, reduceMotion() ? 600 : 1100);
         return;
       }
@@ -3986,6 +3990,8 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       if (!it.missing && it.op === '+' && n < it.a) msg = 'Er komen er juist bij, dus het worden er méér dan ' + it.a + '!';
       else if (!it.missing && it.op === '-' && n > it.a) msg = 'Er gaan er af, dus het worden er minder dan ' + it.a + '!';
       else if (c.level === 'makkelijk') msg = 'Nog niet. Tel de ' + it.thing + ' nog eens!';
+      else if (it.tien && c.level === 'gemiddeld') msg = 'Nog niet. Hoeveel lege vakjes zijn er nog? Die maken de 10 vol.';
+      else if (it.tien && n + it.a !== 10) msg = 'Nog niet: ' + it.a + ' en ' + n + ' is ' + (it.a + n) + ', niet 10. Probeer het nog eens!';
       else if (c.level === 'gemiddeld') msg = 'Nog niet. Tel de stippen nog eens!';
       else if (!it.missing && it.op === '+' && it.a < 10 && it.ans > 10) msg = 'Nog niet. Tip: maak eerst de 10 vol! Hoeveel moet er bij ' + it.a + ' om 10 te krijgen?';
       else if (!it.missing && it.op === '-' && it.a > 10 && it.ans < 10) msg = 'Nog niet. Tip: haal er eerst ' + (it.a - 10) + ' af, dan ben je bij 10.';

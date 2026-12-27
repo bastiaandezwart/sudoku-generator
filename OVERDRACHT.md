@@ -110,10 +110,10 @@ Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes moge
 
 Evi (groep 2) vindt sommen leuk. Daarom staat er een tegel **🧮 Sommen** in Puzzelpret. Die is altijd open: `GAMES.sommen.need` is `null`, en `LOCKED_GAMES` (alleen spellen met een `need`) bepaalt het slot, het vrijspeelfeest en de ouderinstellingen.
 
-- Generator: `generate('sommen', level, seed)` in `puzzels.js` geeft een rekenrondje van 10 sommen `{a, b, op, ans, c, missing, thing}`. Instellingen per niveau staan in `SOM_SETUP`:
+- Generator: `generate('sommen', level, seed)` in `puzzels.js` geeft een rekenrondje van 10 sommen `{a, b, op, ans, c, missing, thing}`. Instellingen per niveau staan in `SOM_SETUP` (`tien` = aantal vriendjes van 10, `a + ? = 10`, met `tien: true` op het item):
   - ★: erbij en eraf tot 5 (6 + en 4 −), met een verhaaltje ("Er zijn 3 🐤. Er komen er 2 bij…") en plaatjes; doorgestreepte plaatjes bij eraf; knoppen 0 tot 5 met stipjes;
-  - ★★: tot 10 (5 + en 5 −) in een tienveld (vijfstructuur): roze = eerste getal, blauw = erbij, doorgestreept = eraf;
-  - ★★★: tot 20 met alleen cijfers (ook over de 10 heen), 3 sommen met een gat (9 + ? = 14) en hooguit één uitkomst 0. Bij Help mij verschijnen twee tienvelden onder elkaar; knoppen 0 tot 20. Het deel dat erbij komt, eraf gaat of mist, is hooguit 10. Bij een fout over de 10 heen tipt het uiltje: maak eerst de 10 vol.
+  - ★★: tot 10 (4 +, 4 − en 2 vriendjes van 10) in een tienveld (vijfstructuur): roze = eerste getal, blauw = erbij, doorgestreept = eraf, gestippeld = wat er mist;
+  - ★★★: tot 20 met alleen cijfers (ook over de 10 heen; 3 +, 2 −), 2 sommen met een gat (9 + ? = 14), 3 vriendjes van 10 (7 + ? = 10) en hooguit één uitkomst 0. Bij Help mij verschijnen twee tienvelden onder elkaar; knoppen 0 tot 20. Het deel dat erbij komt, eraf gaat of mist, is hooguit 10. Bij een fout over de 10 heen tipt het uiltje: maak eerst de 10 vol.
   - Geen dubbele sommen in een rondje; het rondje begint altijd met een erbij-som. `'sommen'` staat achteraan in `GAMES` van `puzzels.js`, zodat de codes van de andere puzzels niet veranderden.
 - Spel: `Alt.UI.sommen` in `kids.html`. Een fout geeft een tip (bijvoorbeeld "Er komen er juist bij, dus het worden er méér dan 3!") en het geprobeerde getal wordt vaag. **Help mij** werkt in twee stappen: eerst telt het uiltje mee (genummerde rondjes met tikjes), daarna wijst het het antwoord aan. Evi tikt het antwoord altijd zelf in.
 - Stippen bovenaan: ⭐ = in één keer goed, ✓ = met een fout of hulp. Hartjes zoals bij de andere puzzels: fouten plus hulp.

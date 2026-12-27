@@ -64,6 +64,12 @@ const { chromium } = require('playwright');
   await p.click('#levels [data-level="gemiddeld"]'); await p.waitForTimeout(700);
   console.log('★★ som:', await sumText(), '| vraag:', await p.textContent('.sm-ask'), '| tienveld:', await p.locator('.sm-frame').count(), '| knoppen:', await p.locator('.sm-key').count());
   await p.locator('#alt').screenshot({ path: out + '/s3-gemiddeld.png' });
+  // ★★: vriendjes van 10 (a + ? = 10) in het tienveld
+  for (let k = 0; k < 9 && !(await sumText()).endsWith('?=10'); k++) await tapAnswer(await answer());
+  const t10 = await sumText();
+  await p.click('.sm-key[data-n="' + (await answer() === 9 ? 8 : 9) + '"]'); await p.waitForTimeout(200);
+  console.log('★★ vriendje:', t10, '| vraag:', await p.textContent('.sm-ask'), '| lege vakjes:', await p.locator('.sm-cell.q').count(), '| uiltje bij fout:', await bubble());
+  await p.locator('#alt').screenshot({ path: out + '/s3b-vriendjes.png' });
   // ★★★: cijfers; tienveld pas bij hulp; zoek een som met een gat
   await p.click('#levels [data-level="moeilijk"]'); await p.waitForTimeout(400);
   if (await p.isVisible('#ask-yes')) { await p.click('#ask-yes'); await p.waitForTimeout(700); }

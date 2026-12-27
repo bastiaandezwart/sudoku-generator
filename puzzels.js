@@ -588,11 +588,12 @@
   // ★: erbij en eraf tot 5, met plaatjes en een verhaaltje. ★★: tot 10, in een tienveld (vijfstructuur).
   // ★★★: tot 20 met twee tienvelden, ook over de 10 heen (8 + 5), en een paar sommen met een gat: 9 + ? = 14.
   const SOM_DINGEN = ['🍎', '🍓', '🐤', '🐟', '🎈', '⭐', '🚗', '🌸', '🐞', '🍪', '🧁', '🐸', '🦋', '🍌', '🐱', '🐶', '🌻', '🍒', '🐝', '🍩'];
+  // tien: sommen met de vriendjes van 10 (7 + ? = 10), de basis voor "maak eerst de 10 vol".
   // lo: de kleinste uitkomst bij erbij (en het kleinste startgetal bij eraf), zodat er echt iets te rekenen valt.
   const SOM_SETUP = {
-    makkelijk: { max: 5, lo: 2, plus: 6, min: 4, gat: 0, nul: false },
-    gemiddeld: { max: 10, lo: 4, plus: 5, min: 5, gat: 0, nul: false },
-    moeilijk: { max: 20, lo: 8, plus: 4, min: 3, gat: 3, nul: true },
+    makkelijk: { max: 5, lo: 2, plus: 6, min: 4, gat: 0, tien: 0, nul: false },
+    gemiddeld: { max: 10, lo: 4, plus: 4, min: 4, gat: 0, tien: 2, nul: false },
+    moeilijk: { max: 20, lo: 8, plus: 3, min: 2, gat: 2, tien: 3, nul: true },
   };
   function generateSommen(level, seed) {
     checkLevel(level);
@@ -629,11 +630,18 @@
       const b = nul ? a : part(a - 1);
       return { a: a, b: b, op: '-', ans: a - b, c: a - b, missing: false };
     }, cfg.min);
-    // Met een gat: a + ? = c.
+    // Met een gat: a + ? = c (niet 10: dat zijn de vriendjes hieronder).
     add(function () {
-      const c = pick(cfg.lo, cfg.max), b = part(c - 1), a = c - b;
+      let c = pick(cfg.lo, cfg.max - 1);
+      if (c >= 10) c++;
+      const b = part(c - 1), a = c - b;
       return { a: a, b: c - a, op: '+', ans: c - a, c: c, missing: true };
     }, cfg.gat);
+    // Vriendjes van 10: a + ? = 10.
+    add(function () {
+      const a = pick(1, 9);
+      return { a: a, b: 10 - a, op: '+', ans: 10 - a, c: 10, missing: true, tien: true };
+    }, cfg.tien);
     shuffle(items, rng);
     // Begin met een gewone erbij-som: dat is het fijnste om mee te starten.
     const first = items.findIndex(function (it) { return it.op === '+' && !it.missing; });

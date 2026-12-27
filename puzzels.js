@@ -1,6 +1,6 @@
 /*
  * Puzzels voor Puzzelpret naast sudoku: torenpuzzel, logigram en nonogram,
- * en rekenrondjes met sommen (optellen en aftrekken tot 5 of 10, voor groep 2 en 3).
+ * en rekenrondjes met sommen (optellen en aftrekken tot 5, 10 of 20, voor groep 2 en 3).
  *
  * Elke puzzel heeft precies één oplossing en is op te lossen door na te denken,
  * zonder te gokken. Dat controleert een eigen oplosser die alleen regels gebruikt
@@ -586,12 +586,13 @@
   // ================================================================ sommen
   // Een rekenrondje van 10 sommen. Geen echte puzzel met één oplossing, maar wel deterministisch per seed.
   // ★: erbij en eraf tot 5, met plaatjes en een verhaaltje. ★★: tot 10, in een tienveld (vijfstructuur).
-  // ★★★: tot 10 met alleen cijfers, en een paar sommen met een gat: 4 + ? = 7.
+  // ★★★: tot 20 met twee tienvelden, ook over de 10 heen (8 + 5), en een paar sommen met een gat: 9 + ? = 14.
   const SOM_DINGEN = ['🍎', '🍓', '🐤', '🐟', '🎈', '⭐', '🚗', '🌸', '🐞', '🍪', '🧁', '🐸', '🦋', '🍌', '🐱', '🐶', '🌻', '🍒', '🐝', '🍩'];
+  // lo: de kleinste uitkomst bij erbij (en het kleinste startgetal bij eraf), zodat er echt iets te rekenen valt.
   const SOM_SETUP = {
-    makkelijk: { max: 5, plus: 6, min: 4, gat: 0, nul: false },
-    gemiddeld: { max: 10, plus: 5, min: 5, gat: 0, nul: false },
-    moeilijk: { max: 10, plus: 4, min: 3, gat: 3, nul: true },
+    makkelijk: { max: 5, lo: 2, plus: 6, min: 4, gat: 0, nul: false },
+    gemiddeld: { max: 10, lo: 4, plus: 5, min: 5, gat: 0, nul: false },
+    moeilijk: { max: 20, lo: 8, plus: 4, min: 3, gat: 3, nul: true },
   };
   function generateSommen(level, seed) {
     checkLevel(level);
@@ -612,20 +613,25 @@
         }
       }
     }
-    // Erbij: niet te klein bij tot 10, zodat er echt iets te rekenen valt.
+    // Het deel dat erbij komt, eraf gaat of mist, is hooguit 10: dat blijft te tellen en past in één tienveld.
+    const part = function (n) { return pick(1, Math.min(10, n)); };
+    let zero = 0;
+    // Erbij: niet te klein, zodat er echt iets te rekenen valt.
     add(function () {
-      const c = pick(cfg.max === 5 ? 2 : 4, cfg.max), a = pick(1, c - 1);
-      return { a: a, b: c - a, op: '+', ans: c, c: c, missing: false };
+      const c = pick(cfg.lo, cfg.max), b = part(c - 1), a = c - b;
+      return { a: a, b: b, op: '+', ans: c, c: c, missing: false };
     }, cfg.plus);
-    // Eraf: de uitkomst is minstens 1, behalve soms bij ★★★ (6 − 6 = 0).
+    // Eraf: de uitkomst is minstens 1, behalve hooguit één keer bij ★★★ (6 − 6 = 0).
     add(function () {
-      const a = pick(cfg.max === 5 ? 2 : 3, cfg.max);
-      const b = cfg.nul && rng() < 0.12 ? a : pick(1, a - 1);
+      const a = pick(Math.max(2, cfg.lo - 1), cfg.max);
+      const nul = cfg.nul && !zero && a <= 10 && rng() < 0.15;
+      if (nul) zero++;
+      const b = nul ? a : part(a - 1);
       return { a: a, b: b, op: '-', ans: a - b, c: a - b, missing: false };
     }, cfg.min);
     // Met een gat: a + ? = c.
     add(function () {
-      const c = pick(4, cfg.max), a = pick(1, c - 1);
+      const c = pick(cfg.lo, cfg.max), b = part(c - 1), a = c - b;
       return { a: a, b: c - a, op: '+', ans: c - a, c: c, missing: true };
     }, cfg.gat);
     shuffle(items, rng);

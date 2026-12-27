@@ -1,5 +1,5 @@
 // Sommen in Puzzelpret: tegel staat meteen open (zonder vrijspeelfeest), verhaaltje met plaatjes (★),
-// tienveld (★★), cijfers met een gat (★★★), fout → tip, Help mij (meetellen, dan aanwijzen),
+// tienveld (★★), cijfers tot 20 met een gat (★★★), fout → tip, Help mij (meetellen, dan aanwijzen),
 // 10 goed → sticker op de sommenbladzijde, voortgang blijft na herladen, ouderscherm.
 const { chromium } = require('playwright');
 (async () => {
@@ -76,6 +76,16 @@ const { chromium } = require('playwright');
   await p.click('#hint'); await p.waitForTimeout(2600);
   console.log('★★★ gat gevonden:', found, (await sumText()), '| hulp:', await bubble(), '| tienveld met hulp:', await p.locator('.sm-frame').count(), '| lege rondjes:', await p.locator('.sm-cell.q').count());
   await p.locator('#alt').screenshot({ path: out + '/s4-moeilijk-hulp.png' });
+  // ★★★ tot 20: 21 knoppen, twee tienvelden bij hulp
+  const maxKey = await p.$$eval('.sm-key', bs => Math.max(...bs.map(x => +x.dataset.n)));
+  await tapAnswer(await answer());
+  for (let k = 0; k < 10 && !(await p.locator('.sm-dots li.now').count() === 0); k++) {
+    if (!(await sumText()).includes('?=')) break;
+    await tapAnswer(await answer());
+  }
+  await p.click('#hint'); await p.waitForTimeout(5500);
+  console.log('★★★ tot', maxKey, '| knoppen:', await p.locator('.sm-key').count(), '| tienvelden met hulp:', await p.locator('.sm-frame').count(), '| som:', await sumText());
+  await p.locator('#alt').screenshot({ path: out + '/s5-tot20-hulp.png' });
 
   // Ouderscherm: sommen staan bij de resultaten, niet bij de sloten
   await p.click('#parent-open');

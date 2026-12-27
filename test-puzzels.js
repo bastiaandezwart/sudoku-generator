@@ -166,6 +166,8 @@ for (const level of P.LEVELS) {
     assert.strictEqual(p.items.filter((it) => it.op === '-').length, cfg.min, where);
     assert.strictEqual(p.items.filter((it) => it.missing).length, cfg.gat, where);
     assert.ok(p.items[0].op === '+' && !p.items[0].missing, 'begint niet met een erbij-som ' + where);
+    assert.ok(p.items.filter((it) => it.op === '-' && it.ans === 0).length <= 1, 'te vaak een uitkomst 0 ' + where);
+    assert.ok(p.items.every((it) => it.b <= 10), 'te tellen deel groter dan 10 ' + where);
     checked++;
   }
 }

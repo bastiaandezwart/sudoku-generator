@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puzzelpret</title>
-<meta name="claude:search" content="Kindersudoku met plaatjes in plaats van cijfers, 4x4 en 6x6 in drie niveaus, plus sommen (erbij en eraf tot 5 en 10, met plaatjes en een tienveld) en torenpuzzel, logigram en nonogram die je vrijspeelt met sudoku's. Een uiltje helpt, opgeloste puzzels leveren stickers op voor een bladerbaar stickerboek. Thema's met dieren, fruit, sprookjes, kerst en cijfers, met sneeuw en een kerstmuts in het kerstthema.">
+<meta name="claude:search" content="Kindersudoku met plaatjes in plaats van cijfers, 4x4 en 6x6 in drie niveaus, plus sommen (erbij en eraf tot 5, 10 en 20, met plaatjes en tienvelden) en torenpuzzel, logigram en nonogram die je vrijspeelt met sudoku's. Een uiltje helpt, opgeloste puzzels leveren stickers op voor een bladerbaar stickerboek. Thema's met dieren, fruit, sprookjes, kerst en cijfers, met sneeuw en een kerstmuts in het kerstthema.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -952,10 +952,12 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
 .sm-it { position: relative; display: inline-grid; place-items: center; }
 .sm-it.gone .em { opacity: 0.3; filter: grayscale(0.7); }
 .sm-it.gone::after { content: "✕"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font); font-weight: 700; font-size: 1em; color: var(--red); text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
-.sm-it .cnt, .sm-cell .cnt { position: absolute; top: -0.35em; right: -0.3em; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border-radius: 999px; display: grid; place-items: center; background: var(--ink); color: #fff; font-family: var(--font); font-weight: 700; font-size: 0.42em; opacity: 0; animation: cnt-in 0.3s ease-out forwards; animation-delay: calc(var(--k) * 0.45s); }
+.sm-it .cnt, .sm-cell .cnt { position: absolute; top: -0.35em; right: -0.3em; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border-radius: 999px; display: grid; place-items: center; background: var(--ink); color: #fff; font-family: var(--font); font-weight: 700; font-size: 0.42em; opacity: 0; animation: cnt-in 0.3s ease-out forwards; animation-delay: calc(var(--k) * var(--step, 0.45s)); }
 .sm-cell .cnt { font-size: 0.8rem; top: 3px; right: 3px; }
 @keyframes cnt-in { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
-.sm-frame { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; width: min(100%, 300px); border: 3px solid #cfc3f3; border-radius: 14px; overflow: hidden; background: #fff; }
+.sm-frames { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.sm-frame:only-child { width: min(100%, 300px); }
+.sm-frame { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; width: min(100%, 250px); border: 3px solid #cfc3f3; border-radius: 14px; overflow: hidden; background: #fff; }
 .sm-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-right: 2px solid #e4dcfa; border-bottom: 2px solid #e4dcfa; }
 .sm-cell:nth-child(5n) { border-right: 0; }
 .sm-cell:nth-child(n + 6) { border-bottom: 0; }
@@ -970,6 +972,8 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
 .sm-sum .gap { display: inline-grid; place-items: center; min-width: 1.3em; height: 1.3em; padding: 0 0.1em; border-radius: 16px; border: 3px dashed var(--lilac); color: var(--lilac); }
 .sm-sum .gap.filled { border: 3px solid var(--mint); background: var(--mint-soft); color: #137a5c; animation: pop 0.4s ease-out; }
 .sm-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.sm-keys.tot20 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.sm-keys.tot20 .sm-key { min-height: 50px; font-size: 1.35rem; }
 .sm-key { min-height: 58px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: 0 4px 0 #d9cff5; font-weight: 700; font-size: 1.6rem; color: var(--ink); display: grid; place-items: center; gap: 2px; padding: 6px 2px; touch-action: manipulation; }
 .sm-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9cff5; }
 .sm-key .pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 40px; min-height: 6px; }
@@ -3834,7 +3838,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
     function intro(c) {
       return c.level === 'makkelijk' ? 'Sommen tot 5! Lees het verhaaltje, tel de plaatjes en tik op het goede getal.'
         : c.level === 'gemiddeld' ? 'Sommen tot 10! De stippen helpen je tellen. Een hele rij is 5.'
-        : 'Sommen tot 10 met alleen cijfers. Soms mist er een getal in het midden. Lukt het niet, tik dan op Help mij.';
+        : 'Sommen tot 20 met alleen cijfers, ook over de 10 heen. Soms mist er een getal in het midden. Lukt het niet, tik dan op Help mij.';
     }
     function winText(c) {
       const first = c.st.res.filter(function (x) { return x === 0; }).length;
@@ -3845,7 +3849,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
         '<p><b>Erbij (+)</b>: er komen er meer bij. Tel alles samen.</p>' +
         '<p><b>Eraf (−)</b>: er gaan er een paar weg (die zijn doorgestreept). Tel wat er overblijft.</p>' +
         '<p>Bij ★★ staan de stippen in een tienveld: een hele rij is 5, het hele veld is 10. Zo zie je snel hoeveel het er zijn.</p>' +
-        '<p>Bij ★★★ zie je alleen cijfers. Bij <b>4 + ? = 7</b> zoek je hoeveel er bij 4 moeten om 7 te krijgen.</p>' +
+        '<p>Bij ★★★ zie je alleen cijfers, tot 20. Tip: maak eerst de 10 vol. 8 + 5 = 8 + 2 + 3 = 13. Bij <b>9 + ? = 14</b> zoek je hoeveel er bij 9 moeten om 14 te krijgen.</p>' +
         '<p>Weet je het niet? Tik op <b>Help mij</b>: het uiltje telt mee. Tik je nog een keer, dan wijst het uiltje het antwoord aan.</p>' +
         '</div></details>';
     }
@@ -3855,7 +3859,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       busy = false; justDone = -1;
       let h = '<div class="sm"><ol class="sm-dots" aria-label="Hoe ver je bent">';
       for (let k = 0; k < c.p.items.length; k++) h += '<li></li>';
-      h += '</ol><div class="sm-card" id="sm-card" aria-live="polite"></div><div class="sm-keys" aria-label="Kies het antwoord">';
+      h += '</ol><div class="sm-card" id="sm-card" aria-live="polite"></div><div class="sm-keys' + (c.p.max > 10 ? ' tot20' : '') + '" aria-label="Kies het antwoord">';
       for (let n = 0; n <= c.p.max; n++) {
         h += '<button type="button" class="sm-key" data-n="' + n + '" aria-label="' + n + '">' + n +
           (c.level === 'makkelijk' ? '<span class="pips" aria-hidden="true">' + '<i></i>'.repeat(n) + '</span>' : '') + '</button>';
@@ -3866,6 +3870,8 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       if (c.st.i >= c.p.items.length && !c.solved) timer = setTimeout(function () { Alt.won(c); }, 300);
     }
     // De plaatjes (★), het tienveld (★★, en bij ★★★ als hulp) en de som zelf.
+    function countN(it) { return it.missing ? it.c - it.a : it.ans; }
+    function countStep(it) { return reduceMotion() ? 0.08 : Math.min(STEP, 5 / Math.max(1, countN(it))); } // tot 20 telt het uiltje wat sneller
     function countBadge(k) { return '<i class="cnt" style="--k: ' + k + '">' + (k + 1) + '</i>'; }
     function picsHtml(it, counting) {
       let k = 0;
@@ -3880,16 +3886,18 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       for (let n = 0; n < it.a; n++) g += n < it.a - it.b ? one() : one(' gone');
       return '<div class="sm-pics" aria-hidden="true"><span class="sm-grp">' + g + '</span></div>';
     }
-    function frameHtml(it, counting) {
-      let h = '<div class="sm-frame" aria-hidden="true">', k = 0;
-      for (let n = 0; n < 10; n++) {
+    // Een tienveld (tot 10) of twee onder elkaar (tot 20): het eerste volle veld is 10.
+    function frameHtml(it, counting, max) {
+      let h = '<div class="sm-frames" aria-hidden="true"><div class="sm-frame">', k = 0;
+      for (let n = 0; n < (max > 10 ? 20 : 10); n++) {
+        if (n === 10) h += '</div><div class="sm-frame">';
         let cls = '', count = false;
         if (it.missing) { if (n < it.a) cls = 'a'; else if (n < it.c) { cls = 'q'; count = true; } }
         else if (it.op === '+') { if (n < it.a) cls = 'a'; else if (n < it.a + it.b) cls = 'b'; count = !!cls; }
         else if (n < it.a) { cls = n < it.a - it.b ? 'a' : 'a gone'; count = n < it.a - it.b; }
         h += '<span class="sm-cell ' + cls + '">' + (counting && count ? countBadge(k++) : '') + '</span>';
       }
-      return h + '</div>';
+      return h + '</div></div>';
     }
     function storyHtml(it) {
       const e = '<span class="e">' + it.thing + '</span>';
@@ -3933,10 +3941,11 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       if (c.level === 'makkelijk') h += '<p class="sm-story">' + storyHtml(it) + '</p>' + picsHtml(it, counting);
       else {
         h += '<p class="sm-ask">' + askText(c, it) + '</p>';
-        if (c.level === 'gemiddeld' || st.help >= 1 || done) h += frameHtml(it, counting);
+        if (c.level === 'gemiddeld' || st.help >= 1 || done) h += frameHtml(it, counting, c.p.max);
       }
       h += sumHtml(it, done);
       card.innerHTML = h;
+      card.style.setProperty('--step', countStep(it) + 's');
       card.setAttribute('aria-label', 'Som ' + ((done ? justDone : st.i) + 1) + ' van 10: ' + spoken(it));
       if (fresh && !reduceMotion()) { card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
       $('alt').querySelectorAll('.sm-key').forEach(function (b) {
@@ -3978,6 +3987,8 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       else if (!it.missing && it.op === '-' && n > it.a) msg = 'Er gaan er af, dus het worden er minder dan ' + it.a + '!';
       else if (c.level === 'makkelijk') msg = 'Nog niet. Tel de ' + it.thing + ' nog eens!';
       else if (c.level === 'gemiddeld') msg = 'Nog niet. Tel de stippen nog eens!';
+      else if (!it.missing && it.op === '+' && it.a < 10 && it.ans > 10) msg = 'Nog niet. Tip: maak eerst de 10 vol! Hoeveel moet er bij ' + it.a + ' om 10 te krijgen?';
+      else if (!it.missing && it.op === '-' && it.a > 10 && it.ans < 10) msg = 'Nog niet. Tip: haal er eerst ' + (it.a - 10) + ' af, dan ben je bij 10.';
       else msg = 'Nog niet! Probeer het nog eens, of tik op Help mij.';
       setBubble(msg, 'oops');
       render(c);
@@ -3992,8 +4003,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       st.help++;
       Alt.hinted(c);
       if (st.help === 1) {
-        const n = it.missing ? it.c - it.a : it.ans;
-        sounds.count(n, reduceMotion() ? 0.08 : STEP);
+        sounds.count(countN(it), countStep(it));
         setBubble(it.missing ? 'Hoeveel lege rondjes moeten erbij om ' + it.c + ' te krijgen? Tel maar met me mee!'
           : it.op === '+' ? 'Tel maar met me mee: alles bij elkaar!' : 'Tel maar met me mee: alleen wat er nog over is!', 'yay');
       } else {

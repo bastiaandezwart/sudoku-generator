@@ -64,7 +64,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 6. **Spel:** `startGame`, `buildBoard` (DOM per blok, dus `data-index` ≠ DOM-volgorde), `render`, `tapCell`/`tapPick`, `place`, `erase`, `hint`, `afterChange`, `win`.
 7. **Stickerboek:** `PAGES`, `renderBook`, `applyPages`, `flipTo` (3D-omslaan), `coverScene()` (getekende reservekaft in SVG).
 8. **Plakken en feest:** `stickIt`, `pageJustFilled`, `megaParty`, `startFireworks`. Een eigen rAF-"camera" scrollt mee terwijl de sticker zweeft. Daarna bladert het boek en vliegt de sticker naar zijn plekje, midden in beeld.
-9. **Ouderscherm:** `renderParent`, `openParent` (met een rekensommetje als poort), `summarize`.
+9. **Ouderscherm:** `renderParent`, `openParent` (met een rekensommetje als poort), `summarize`. Heeft Evi andere puzzels gespeeld, dan komen er tabbladen (`parentTabsHtml`, `bindParentTabs`, `parentTab`): het sudokurapport plus per puzzel `altReportHtml(g)` (conclusie over de laatste 10, tabel per niveau, hartjes per puzzel, `playNotes`, `levelAdvice`, `GAME_TIPS`). Voor de sommen is er een uitgebreider rapport (`sommenReportHtml`), op basis van `rec.sums`. De instellingen en demo's staan onder de tabbladen.
 10. **Start:** `boot()` en `window.claude.hot` voor live updates in de viewer.
 
 ### Kerstthema (december 2026)
@@ -89,7 +89,7 @@ Het script staat in één IIFE. De onderdelen in volgorde (zoek op de `// ----`-
 |---|---|
 | `puzzelpret:v1` | `{settings, stickers, game, alt}`. Een sticker is `{s: emoji, level, size: 4\|6, t}`, of `{s, level, game: 'torens'\|'logigram'\|'nonogram', t}` voor de andere puzzels. `game` bevat de code en de voortgang van de sudoku, `alt` per puzzelsoort de code en de voortgang. Nieuw in `settings`: `mode`, `altLevel`, `gameLocks`, `earned`, `announced`, `nonoSeen`. |
 | `puzzelpret:log` | `{games: [...]}`, de laatste 60 puzzels: `{code, size, level, start, end, solved, fb, moves}`. Een zet is `[ms sinds start, cel, waarde, soort, aantal mogelijke plaatjes, snelHerkans 0/1]`. `fb`: 1 = fouten getoond, 0 = niet, 2 = gewisseld tijdens de puzzel. |
-| `puzzelpret:extra` | `{games: [...]}`, de laatste 60 andere puzzels: `{g, level, code, start, end, solved, mistakes, hints, resets}`. Het ouderscherm toont per puzzelsoort hoeveel er zijn opgelost, met fouten en hulp. |
+| `puzzelpret:extra` | `{games: [...]}`, de laatste 60 andere puzzels: `{g, level, code, start, end, solved, mistakes, hints, resets}`. Bij sommen ook `sums`: per som `[soort, a, b, resultaat, foute antwoorden, ms]`, met soort `p` (erbij), `m` (eraf), `g` (gat) of `t` (vriendje van 10) en resultaat 0 (in één keer goed), 1 (na een fout) of 2 (met hulp). |
 | `sudokumaker:v1` | Voortgang van de volwassenversie. |
 
 Soorten zetten: `L` wist het, `G` gegokt (goed, maar er waren meer plaatjes mogelijk), `P` goed na eerdere fout in hetzelfde vakje, `W` fout maar past volgens de regels, `B` fout en botst, `E` gegumd, `H` hulp, `R` opnieuw begonnen. "Zeker" betekent: een naked of hidden single op het bord zoals het kind het zag.

@@ -18,6 +18,7 @@ Draaien vanuit de root van de repository, met een map voor screenshots:
     node tests/e2e/vrijspeelfeest-check.js /tmp/shots # vrijspeelfeest: slot rammelt en springt open, vuurwerk, past op 360×640, minder beweging, demo in ouderscherm
     node tests/e2e/boek-kop-check.js /tmp/shots # kop van elke stickerbladzijde netjes op 320/360/390/768 px (teller op één regel)
     node tests/e2e/sommen-check.js /tmp/shots   # sommen: tegel open, ★ plaatjes, ★★ tienveld, ★★★ gat, fout → tip, Help mij, sticker, herladen, ouderscherm
+    node tests/e2e/rapport-check.js /tmp/shots  # ouderscherm: tabbladen, rapport sommen (typische fouten), torenpuzzel, te weinig gegevens, echt rondje vastgelegd
     node tests/e2e/seizoen-check.js /tmp/shots  # kersttijd: kerst alleen van 1 december t/m 6 januari, kerstbladzijde blijft als er stickers zijn
 
 Elk script print zijn bevindingen en `errors []` als er geen paginafouten waren.

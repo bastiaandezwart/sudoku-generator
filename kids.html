@@ -751,6 +751,17 @@ h1 span:nth-child(6n) { color: var(--red); transform: rotate(2deg); }
 .trend-bar.unsolved { background: repeating-linear-gradient(135deg, #1fa57f 0 4px, #8fd8c0 4px 7px); }
 .trend-x { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; grid-column: 2; }
 .notes-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.rp-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-tab { border: 0; border-radius: 999px; padding: 7px 13px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; font-size: 0.92rem; }
+.rp-tab[aria-selected="true"] { background: var(--pink); color: #fff; }
+.rp-panel { display: grid; gap: 18px; }
+#parent-body > *, .rp-panel > * { min-width: 0; }
+.rp-panel[hidden] { display: none; }
+.rp-scroll { overflow-x: auto; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.rp-table th, .rp-table td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #ece6f7; white-space: nowrap; }
+.rp-table th:first-child, .rp-table td:first-child { padding-left: 0; }
+.rp-table thead th { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .tips { background: var(--sky-soft); border-radius: 16px; padding: 14px 16px; }
 .game-list { display: grid; gap: 10px; }
 .game-row { border: 1px solid #ece6f7; border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; }
@@ -2834,6 +2845,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       .filter(function (x) { return x.n > 0; });
 
     let html = '';
+    if (recent.length) html += '<p class="parent-sub">Gebaseerd op de laatste ' + recent.length + (recent.length === 1 ? ' sudoku.' : " sudoku's.") + '</p>';
     html += '<div class="verdict ' + vClass + '"><div class="verdict-title"><span class="verdict-dot" aria-hidden="true"></span>' + vTitle + '</div><p>' + vText + '</p></div>';
     html += '<div class="tiles">' +
       '<div class="tile"><b>' + recent.length + '</b><span>puzzels bekeken</span></div>' +
@@ -2872,7 +2884,14 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
             }).join('') + '</div></div>';
         }).join('') + '</div></section>';
     }
-    html += parentGamesHtml();
+    html += '<details class="how"><summary>Hoe wordt dit gemeten?</summary><div>' +
+      '<p>Bij elk plaatje dat Evi neerlegt, kijkt de puzzel naar het bord zoals zij het op dat moment zag:</p>' +
+      '<p><b>Wist het</b>: in één keer goed, op een plek waar maar één plaatje kon. Dat kon door wat er al in de rij, kolom of het vak stond, of omdat een plaatje in die rij, kolom of dat vak nergens anders meer paste.</p>' +
+      '<p><b>Gegokt</b>: goed, maar er waren op dat moment nog meer plaatjes mogelijk. <b>Geprobeerd</b>: goed, maar pas nadat ze in dat vakje eerst een fout plaatje had gelegd.</p>' +
+      '<p><b>Fout, botst</b>: hetzelfde plaatje stond al in de rij, kolom of het vak. <b>Fout, past wel</b>: het mocht volgens de regels, maar het was niet het goede plaatje.</p>' +
+      '<p>Kinderen redeneren soms op hun eigen manier. Zie dit als een aanwijzing, niet als een cijfer. Samen puzzelen en vragen "hoe wist je dat?" zegt het meest.</p>' +
+      '<p>De gegevens staan alleen op dit apparaat, in deze browser.</p></div></details>';
+    html = parentTabsHtml(html);
     const lockOpts = [
       ['kind', 'Evi mag kiezen', 'Evi zet de knop onder de puzzel zelf aan of uit.'],
       ['aan', 'Altijd aan', 'Een fout wordt meteen rood en het uiltje legt uit wat er niet klopt. Fijn om te leren, maar ze kan ook blijven proberen tot het goed is.'],
@@ -2892,13 +2911,6 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       }).join('') + '<optgroup label="Nieuwe puzzel vrijgespeeld">' + LOCKED_GAMES.map(function (g) {
         return '<option value="unlock:' + g + '">' + GAMES[g].icon + ' ' + GAMES[g].name + ' vrijgespeeld</option>';
       }).join('') + '</optgroup></select><button class="mini-btn" type="button" id="demo-play">🎆 Speel het feest af</button></div></section>';
-    html += '<details class="how"><summary>Hoe wordt dit gemeten?</summary><div>' +
-      '<p>Bij elk plaatje dat Evi neerlegt, kijkt de puzzel naar het bord zoals zij het op dat moment zag:</p>' +
-      '<p><b>Wist het</b>: in één keer goed, op een plek waar maar één plaatje kon. Dat kon door wat er al in de rij, kolom of het vak stond, of omdat een plaatje in die rij, kolom of dat vak nergens anders meer paste.</p>' +
-      '<p><b>Gegokt</b>: goed, maar er waren op dat moment nog meer plaatjes mogelijk. <b>Geprobeerd</b>: goed, maar pas nadat ze in dat vakje eerst een fout plaatje had gelegd.</p>' +
-      '<p><b>Fout, botst</b>: hetzelfde plaatje stond al in de rij, kolom of het vak. <b>Fout, past wel</b>: het mocht volgens de regels, maar het was niet het goede plaatje.</p>' +
-      '<p>Kinderen redeneren soms op hun eigen manier. Zie dit als een aanwijzing, niet als een cijfer. Samen puzzelen en vragen "hoe wist je dat?" zegt het meest.</p>' +
-      '<p>De gegevens staan alleen op dit apparaat, in deze browser.</p></div></details>';
     if (all.length || xlog.games.length) html += '<button class="danger-link" type="button" id="log-clear">Alle gegevens wissen</button>';
 
     $('parent-body').innerHTML = html;
@@ -2918,13 +2930,14 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       });
     });
     bindParentLocks();
+    bindParentTabs();
     $('demo-play').addEventListener('click', function () {
       const key = $('demo-page').value;
       $('parent').hidden = true;
       if (key.indexOf('unlock:') === 0) openUnlock(key.slice(7), true);
       else megaParty(key, true);
     });
-    $('parent-sub').textContent = recent.length ? 'Gebaseerd op de laatste ' + recent.length + (recent.length === 1 ? ' puzzel' : ' puzzels') + ' op dit apparaat. Alles blijft op dit apparaat.' : 'Alles blijft op dit apparaat.';
+    $('parent-sub').textContent = parentTabs().length > 1 ? 'Per puzzel zie je hoe het gaat. Alles blijft op dit apparaat.' : 'Alles blijft op dit apparaat.';
     const clr = $('log-clear');
     if (clr) clr.addEventListener('click', function () {
       if (!clr.classList.contains('armed')) {
@@ -3820,7 +3833,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
 
   // ---- sommen: een rekenrondje van 10 sommen
   Alt.UI.sommen = (function () {
-    let busy = false, justDone = -1, timer = 0;
+    let busy = false, justDone = -1, timer = 0, t0 = Date.now();
     const STEP = 0.45; // seconden per getal als het uiltje meetelt
     function init(p, s) {
       const st = { i: 0, res: [], wrong: [], help: 0 };
@@ -3857,7 +3870,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
     function item(c) { return c.p.items[justDone >= 0 ? justDone : c.st.i]; }
     function build(c) {
       clearTimeout(timer);
-      busy = false; justDone = -1;
+      busy = false; justDone = -1; t0 = Date.now();
       let h = '<div class="sm"><ol class="sm-dots" aria-label="Hoe ver je bent">';
       for (let k = 0; k < c.p.items.length; k++) h += '<li></li>';
       h += '</ol><div class="sm-card" id="sm-card" aria-live="polite"></div><div class="sm-keys' + (c.p.max > 10 ? ' tot20' : '') + '" aria-label="Kies het antwoord">';
@@ -3964,6 +3977,11 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
       const st = c.st, it = c.p.items[st.i];
       if (n === it.ans) {
         st.res.push(st.help ? 2 : st.wrong.length ? 1 : 0);
+        // Voor het rapport: soort, getallen, resultaat (0 in één keer, 1 na een fout, 2 met hulp), foute antwoorden, tijd.
+        if (c.rec && !c.rec.end) {
+          (c.rec.sums = c.rec.sums || []).push([it.tien ? 't' : it.missing ? 'g' : it.op === '+' ? 'p' : 'm', it.a, it.b, st.res[st.res.length - 1], st.wrong.slice(0, 8), Math.min(180000, Date.now() - t0)]);
+          saveXlog();
+        }
         justDone = st.i;
         st.i++;
         st.wrong = []; st.help = 0;
@@ -3977,6 +3995,7 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
           if (settings.mode !== 'sommen') return; // weggeklikt: bij terugkomen gaat het verder (of volgt het feest)
           if (st.i >= c.p.items.length) { render(c); Alt.won(c); return; }
           render(c, true);
+          t0 = Date.now();
           const nx = c.p.items[st.i], before = c.p.items.slice(0, st.i);
           if (nx.tien && !before.some(function (x) { return x.tien; })) setBubble('Vriendjes van 10! Welk getal maakt samen met ' + nx.a + ' precies 10?' + (c.level === 'gemiddeld' ? ' Kijk hoeveel vakjes er nog leeg zijn.' : ''));
           else if (nx.missing && !nx.tien && !before.some(function (x) { return x.missing && !x.tien; })) setBubble('Let op: bij deze som mist er een getal in het midden!');
@@ -4022,21 +4041,247 @@ body[data-mode]:not([data-mode="sudoku"]) .size-level { grid-template-columns: m
     return { init: init, dump: dump, build: build, render: render, hint: hint, hasProgress: hasProgress, intro: intro, winText: winText };
   })();
 
-  // ---- ouderscherm: andere puzzels
-  function parentGamesHtml() {
-    const played = GAME_ORDER.filter(function (g) { return xlog.games.some(function (x) { return x.g === g; }); });
-    if (!played.length) return '';
-    return '<section><h3>Andere puzzels</h3><p class="parent-sub" style="margin: -4px 0 10px !important">Hier meet Puzzelpret niet of Evi weet of gokt. Je ziet hoeveel ze oploste, hoe lang het duurde en hoe vaak ze een fout maakte of hulp vroeg.</p><div class="game-list">' +
-      played.map(function (g) {
-        const list = xlog.games.filter(function (x) { return x.g === g; });
-        const done = list.filter(function (x) { return x.solved; });
-        const dur = median(done.map(function (x) { return Math.min(3600000, x.end - x.start); }));
-        const avg = function (f) { return list.length ? (list.reduce(function (t, x) { return t + (x[f] | 0); }, 0) / list.length).toFixed(1).replace('.', ',') : '0'; };
-        const perLevel = LEVELS3.map(function (l) { return STARS[l] + ' ' + done.filter(function (x) { return x.level === l; }).length; }).join(' · ');
-        return '<div class="game-row"><div class="game-meta"><b>' + GAMES[g].icon + ' ' + GAMES[g].name + '</b><span>' + done.length + ' van de ' + list.length + ' opgelost</span>' +
-          (done.length ? '<span>meestal ' + fmtDur(dur) + '</span>' : '') + '</div>' +
-          '<p class="stack-nums">Opgelost per niveau: ' + perLevel + ' · gemiddeld ' + avg('mistakes') + ' fouten en ' + avg('hints') + ' keer hulp per puzzel</p></div>';
-      }).join('') + '</div></section>';
+  // ---- ouderscherm: een rapport per puzzel (tabbladen)
+  let parentTab = 'sudoku';
+  function parentTabs() {
+    return ['sudoku'].concat(GAME_ORDER.filter(function (g) { return xlog.games.some(function (x) { return x.g === g; }); }));
+  }
+  function dec1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',').replace(',0', ''); }
+  function heartsOf(x) { return heartsFor((x.mistakes | 0) + (x.hints | 0)); }
+  function altLevel(g) { return LEVELS3.indexOf(settings.altLevel[g]) >= 0 ? settings.altLevel[g] : 'makkelijk'; }
+  function verdictHtml(cls, title, text) {
+    return '<div class="verdict ' + cls + '"><div class="verdict-title"><span class="verdict-dot" aria-hidden="true"></span>' + title + '</div><p>' + text + '</p></div>';
+  }
+  function tilesHtml(t) { return '<div class="tiles">' + t.map(function (x) { return '<div class="tile"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>'; }
+  function listHtml(title, items, cls) {
+    return items.length ? '<section' + (cls ? ' class="' + cls + '"' : '') + '><h3>' + title + '</h3><ul class="notes-list">' + items.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></section>' : '';
+  }
+  // bars: [{ h: 0..1, unsolved, title }], axis: drie labels van boven naar beneden
+  function barsHtml(title, sub, bars, axis, label) {
+    if (bars.length < 2) return '';
+    return '<section><h3>' + title + '</h3><p class="parent-sub" style="margin: -4px 0 8px !important">' + sub + '</p>' +
+      '<div class="trend"><div class="trend-axis" aria-hidden="true">' + axis.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+      '<div class="trend-plot" role="img" aria-label="' + label + ', van oud naar nieuw: ' + bars.map(function (x) { return x.say; }).join(', ') + '">' +
+      bars.map(function (x) { return '<span class="trend-bar' + (x.unsolved ? ' unsolved' : '') + '" style="height: ' + Math.max(3, x.h * 100) + '%" title="' + x.title + '"></span>'; }).join('') +
+      '</div><div class="trend-x" aria-hidden="true"><span>ouder</span><span>nieuwste</span></div></div></section>';
+  }
+  function levelTableHtml(list) {
+    const rows = LEVELS3.map(function (l) {
+      const at = list.filter(function (x) { return x.level === l && (x.end || x.solved); });
+      if (!at.length) return '';
+      const done = at.filter(function (x) { return x.solved; });
+      const sum = function (f) { return at.reduce(function (t, x) { return t + (x[f] | 0); }, 0); };
+      const dur = done.length ? fmtDur(median(done.map(function (x) { return Math.min(3600000, x.end - x.start); }))) : '–';
+      return '<tr><th scope="row">' + STARS[l] + ' ' + LEVEL_NAMES[l] + '</th><td>' + done.length + ' van ' + at.length + '</td><td>' + dec1(sum('mistakes') / at.length) + ' / ' + dec1(sum('hints') / at.length) + '</td><td>' + dur + '</td></tr>';
+    }).join('');
+    return rows ? '<section><h3>Per niveau</h3><div class="rp-scroll"><table class="rp-table"><thead><tr><th scope="col">Niveau</th><th scope="col">Opgelost</th><th scope="col">Fouten / hulp</th><th scope="col">Meestal</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="stack-nums">Fouten en hulp: gemiddeld per puzzel. Meestal: hoe lang een opgeloste puzzel duurde.</p></section>' : '';
+  }
+  // Advies over het niveau, op grond van de laatste drie puzzels op het niveau waarop ze nu speelt.
+  function levelAdvice(g, fin) {
+    const lvl = altLevel(g), i = LEVELS3.indexOf(lvl);
+    const at = fin.filter(function (x) { return x.level === lvl; }).slice(-3);
+    if (at.length < 3) return '';
+    if (i < 2 && at.every(function (x) { return x.solved && heartsOf(x) >= 2; })) return 'Ze is klaar voor meer uitdaging: laat haar bij ' + GAMES[g].name + ' eens <b>' + STARS[LEVELS3[i + 1]] + ' ' + LEVEL_NAMES[LEVELS3[i + 1]] + '</b> kiezen.';
+    if (i > 0 && at.filter(function (x) { return !x.solved || heartsOf(x) === 1; }).length >= 2) return '<b>' + STARS[lvl] + ' ' + LEVEL_NAMES[lvl] + '</b> is nu nog wat te moeilijk. Laat haar even <b>' + STARS[LEVELS3[i - 1]] + ' ' + LEVEL_NAMES[LEVELS3[i - 1]] + '</b> spelen en probeer het later weer.';
+    return '';
+  }
+  // Wat valt op aan hoe ze speelt (voor alle andere puzzels)
+  function playNotes(list, recent) {
+    const notes = [];
+    const open = recent.filter(function (x) { return !x.solved; }).length;
+    if (open >= 2) notes.push(open + ' van de laatste ' + recent.length + ' puzzels maakte ze niet af: ze begon aan een nieuwe.');
+    const resets = recent.reduce(function (t, x) { return t + (x.resets | 0); }, 0);
+    if (resets >= 2) notes.push(resets + ' keer begon ze opnieuw aan dezelfde puzzel.');
+    const hints = recent.reduce(function (t, x) { return t + (x.hints | 0); }, 0);
+    if (recent.length >= 2 && hints / recent.length >= 1.5) notes.push('Ze vraagt gemiddeld ' + dec1(hints / recent.length) + ' keer om hulp per puzzel.');
+    LEVELS3.forEach(function (l) {
+      const done = list.filter(function (x) { return x.level === l && x.solved; });
+      if (done.length < 4) return;
+      const half = Math.floor(done.length / 2), early = done.slice(0, half), late = done.slice(-half);
+      const t = function (a) { return median(a.map(function (x) { return Math.min(3600000, x.end - x.start); })); };
+      const e = function (a) { return a.reduce(function (n, x) { return n + (x.mistakes | 0); }, 0) / a.length; };
+      if (t(late) < t(early) * 0.75) notes.push('Ze wordt sneller: op ' + STARS[l] + ' duurde een puzzel eerst meestal ' + fmtDur(t(early)) + ', nu ' + fmtDur(t(late)) + '.');
+      if (e(early) >= 1 && e(late) <= e(early) * 0.6) notes.push('Ze maakt minder fouten: op ' + STARS[l] + ' eerst gemiddeld ' + dec1(e(early)) + ' per puzzel, nu ' + dec1(e(late)) + '.');
+    });
+    return notes;
+  }
+  const GAME_TIPS = {
+    nonogram: [
+      'Begin met rijen of kolommen waar het getal (bijna) even groot is als de hele rij. Die vakjes kun je meteen kleuren.',
+      'Zet een kruisje in vakjes die zeker leeg blijven. Dan zie je beter wat er nog over is.',
+      'Vraag: "Welke rij weet je al helemaal zeker?" Laat haar daar beginnen.',
+    ],
+    torens: [
+      'Staat er een 1 aan de rand? Dan staat de hoogste toren vooraan: die verstopt alle andere.',
+      'Is het getal aan de rand even groot als de rij lang is? Dan staan de torens van laag naar hoog.',
+      'Net als bij sudoku staat elke hoogte één keer in elke rij en kolom. Vraag: "Welke hoogte mist er nog in deze rij?"',
+    ],
+    logigram: [
+      'Lees de aanwijzingen samen hardop. Zet na elke aanwijzing meteen een ✔ of een ✘.',
+      'Staat er een ✔? Dan mag de rest van die rij en kolom een ✘. Laat haar dat zelf ontdekken.',
+      'Vraag: "Wat weet je nu zeker?" Zo leert ze stap voor stap redeneren.',
+    ],
+  };
+  function altReportHtml(g) {
+    const list = xlog.games.filter(function (x) { return x.g === g; });
+    const fin = list.filter(function (x) { return x.end || x.solved; });
+    const recent = fin.slice(-10);
+    if (g === 'sommen' && list.some(function (x) { return Array.isArray(x.sums) && x.sums.length; })) return sommenReportHtml(list, fin, recent);
+    const done = recent.filter(function (x) { return x.solved; });
+    const hearts = done.length ? done.reduce(function (t, x) { return t + heartsOf(x); }, 0) / done.length : 0;
+    const sum = function (a, f) { return a.reduce(function (t, x) { return t + (x[f] | 0); }, 0); };
+    let v;
+    if (fin.length < 2) v = ['none', 'Nog te weinig gegevens', 'Na een paar ' + (g === 'sommen' ? 'rekenrondjes' : 'puzzels') + ' zie je hier hoe het gaat.'];
+    else {
+      const rate = done.length / recent.length, base = 'Ze loste ' + done.length + ' van de laatste ' + recent.length + ' op';
+      if (rate >= 0.8 && hearts >= 2.4) v = ['good', 'Gaat heel goed', base + ', meestal zonder fouten en zonder hulp.'];
+      else if (rate >= 0.5 && hearts >= 1.6) v = ['mixed', 'Gaat goed, soms met hulp', base + ', met gemiddeld ' + dec1(sum(recent, 'mistakes') / recent.length) + ' fouten en ' + dec1(sum(recent, 'hints') / recent.length) + ' keer hulp per puzzel.'];
+      else v = ['guess', 'Vindt dit nog lastig', base + ', met gemiddeld ' + dec1(sum(recent, 'mistakes') / recent.length) + ' fouten en ' + dec1(sum(recent, 'hints') / recent.length) + ' keer hulp per puzzel.'];
+    }
+    const allDone = list.filter(function (x) { return x.solved; });
+    let html = verdictHtml(v[0], v[1], v[2]);
+    html += tilesHtml([
+      [list.length, 'puzzels begonnen'],
+      [allDone.length, 'opgelost'],
+      [allDone.length ? fmtDur(median(allDone.map(function (x) { return Math.min(3600000, x.end - x.start); }))) : '–', 'meestal per puzzel'],
+      [fin.length ? dec1((sum(fin, 'mistakes') + sum(fin, 'hints')) / fin.length) : '–', 'fouten + hulp per puzzel'],
+    ]);
+    html += levelTableHtml(list);
+    html += barsHtml('Hartjes per puzzel', 'Drie hartjes: zonder fouten en zonder hulp. Gestreept: niet afgemaakt.', fin.slice(-15).map(function (x) {
+      const h = x.solved ? heartsOf(x) : 0;
+      return { h: x.solved ? h / 3 : 0.12, unsolved: !x.solved, say: x.solved ? h + ' hartjes' : 'niet af', title: fmtDay(x.start) + ' · ' + STARS[x.level] + ' · ' + (x.solved ? h + ' van de 3 hartjes' : 'niet afgemaakt') };
+    }), ['3 ♥', '', '0'], 'Hartjes per puzzel');
+    if (fin.length >= 2) {
+      const notes = playNotes(list, recent);
+      html += listHtml('Wat valt op?', notes.length ? notes : ['Geen bijzonderheden.']);
+      const tips = [], adv = levelAdvice(g, fin);
+      if (adv) tips.push(adv);
+      if (v[0] !== 'good' && GAME_TIPS[g]) tips.push.apply(tips, GAME_TIPS[g]);
+      html += listHtml('Wat kun je doen?', tips, 'tips');
+    }
+    return html;
+  }
+  // Sommen: per som vastgelegd, dus hier kan het rapport veel preciezer zijn.
+  function sommenReportHtml(list, fin, recent) {
+    const recs = list.filter(function (x) { return Array.isArray(x.sums) && x.sums.length; });
+    const S = [].concat.apply([], recs.slice(-10).map(function (x) { return x.sums; })).slice(-100).map(function (s) {
+      const o = { t: s[0], a: s[1] | 0, b: s[2] | 0, r: s[3] | 0, w: Array.isArray(s[4]) ? s[4] : [], ms: s[5] | 0 };
+      o.ans = o.t === 'p' ? o.a + o.b : o.t === 'm' ? o.a - o.b : o.b;
+      o.x = (o.t === 'p' && o.a < 10 && o.ans > 10) || (o.t === 'm' && o.a > 10 && o.ans < 10);
+      o.txt = o.t === 'p' ? o.a + ' + ' + o.b : o.t === 'm' ? o.a + ' − ' + o.b : o.a + ' + ? = ' + (o.a + o.b);
+      return o;
+    });
+    const first = function (a) { return a.filter(function (o) { return o.r === 0; }).length; };
+    const pc = function (a) { return pct(first(a), a.length); };
+    const n = S.length, p = pc(S);
+    const lvl = recs.length ? recs[recs.length - 1].level : 'makkelijk';
+    const reach = { makkelijk: 'tot 5', gemiddeld: 'tot 10', moeilijk: 'tot 20' };
+    let v;
+    if (n < 10) v = ['none', 'Nog te weinig gegevens', 'Na een rekenrondje van 10 sommen zie je hier hoe het gaat.'];
+    else if (p >= 85) v = ['good', 'Evi rekent dit al goed', first(S) + ' van de laatste ' + n + ' sommen (' + p + '%) had ze in één keer goed. Nu vooral op ' + STARS[lvl] + ' (' + reach[lvl] + ').'];
+    else if (p >= 60) v = ['mixed', 'Evi is goed op weg', first(S) + ' van de laatste ' + n + ' sommen (' + p + '%) had ze in één keer goed. De rest lukte na een fout of met hulp. Nu vooral op ' + STARS[lvl] + ' (' + reach[lvl] + ').'];
+    else v = ['guess', 'De sommen zijn nog lastig', 'Maar ' + first(S) + ' van de laatste ' + n + ' sommen (' + p + '%) had ze in één keer goed. Nu vooral op ' + STARS[lvl] + ' (' + reach[lvl] + ').'];
+    let html = verdictHtml(v[0], v[1], v[2]);
+    html += tilesHtml([
+      [fin.filter(function (x) { return x.solved; }).length, 'rondjes af'],
+      [n, 'sommen bekeken'],
+      [n ? p + '%' : '–', 'in één keer goed'],
+      [n ? fmtDur(median(S.map(function (o) { return o.ms; }))) : '–', 'meestal per som'],
+    ]);
+    const groups = [['p', 'Erbij (+)'], ['m', 'Eraf (−)'], ['x', 'Over de 10 heen'], ['g', 'Met een gat (4 + ? = 7)'], ['t', 'Vriendjes van 10']];
+    const of = function (k) { return S.filter(function (o) { return k === 'x' ? o.x : o.t === k; }); };
+    const rows = groups.map(function (gr) {
+      const a = of(gr[0]);
+      if (!a.length) return '';
+      const c = [['L', first(a), 'In één keer goed'], ['G', a.filter(function (o) { return o.r === 1; }).length, 'Na een fout'], ['H', a.filter(function (o) { return o.r === 2; }).length, 'Met hulp']];
+      return '<div class="game-row"><div class="game-meta"><b>' + gr[1] + '</b><span>' + a.length + (a.length === 1 ? ' som' : ' sommen') + '</span><span>' + pc(a) + '% in één keer goed</span><span>meestal ' + fmtDur(median(a.map(function (o) { return o.ms; }))) + '</span></div>' +
+        '<div class="stack" role="img" aria-label="' + c.map(function (x) { return x[2] + ': ' + x[1]; }).join(', ') + '">' + c.filter(function (x) { return x[1]; }).map(function (x) { return '<span class="k-' + x[0] + '" style="flex: ' + x[1] + ' 1 0" title="' + x[2] + ': ' + x[1] + '"></span>'; }).join('') + '</div></div>';
+    }).join('');
+    if (rows) html += '<section><h3>Per soort som</h3><div class="legend"><span><i class="k-L"></i>In één keer goed</span><span><i class="k-G"></i>Na een fout</span><span><i class="k-H"></i>Met hulp</span></div><div class="game-list" style="margin-top: 8px">' + rows + '</div></section>';
+    html += levelTableHtml(list);
+    html += barsHtml('In één keer goed, per rondje', 'Hoe hoger de staaf, hoe meer sommen ze in één keer goed had. Gestreept: rondje niet afgemaakt.', recs.slice(-15).map(function (x) {
+      const k = first(x.sums.map(function (s) { return { r: s[3] | 0 }; })) / x.sums.length;
+      return { h: k, unsolved: !x.solved, say: Math.round(k * 100) + '%', title: fmtDay(x.start) + ' · ' + STARS[x.level] + ' · ' + Math.round(k * 100) + '% in één keer goed' + (x.solved ? '' : ' · niet afgemaakt') };
+    }), ['100%', '50%', '0%'], 'Percentage in één keer goed per rondje');
+    if (n < 10) return html;
+
+    // Wat valt op?
+    const notes = [], tips = [];
+    const P = of('p'), M = of('m'), X = of('x'), G = of('g'), T = of('t');
+    const wrongs = [].concat.apply([], S.map(function (o) { return o.w.map(function (w) { return { o: o, w: w }; }); }));
+    let weakMin = false, weakTen = false;
+    if (P.length >= 5 && M.length >= 5 && pc(P) - pc(M) >= 20) { weakMin = true; notes.push('Eraf gaat nog lastiger dan erbij: ' + pc(M) + '% tegen ' + pc(P) + '% in één keer goed.'); }
+    else if (P.length >= 5 && M.length >= 5 && pc(M) - pc(P) >= 20) notes.push('Opvallend: eraf gaat beter dan erbij (' + pc(M) + '% tegen ' + pc(P) + '% in één keer goed).');
+    if (X.length >= 4 && pc(X) < Math.min(70, p - 10)) { weakTen = true; notes.push('Sommen over de 10 heen (zoals 8 + 5) zijn nog lastig: ' + pc(X) + '% in één keer goed.'); }
+    if (T.length >= 3) {
+      const facts = {};
+      T.forEach(function (o) { facts[o.a] = { ok: o.r === 0 }; }); // telt de laatste keer: kent ze het nu?
+      const name = function (a) { return a + ' + ' + (10 - a); };
+      const known = Object.keys(facts).filter(function (k) { return facts[k].ok; }).map(Number).sort(function (x, y) { return x - y; });
+      const learn = Object.keys(facts).filter(function (k) { return !facts[k].ok; }).map(Number).sort(function (x, y) { return x - y; });
+      if (known.length) notes.push('Vriendjes van 10 die ze al kent: ' + known.map(name).join(', ') + '.');
+      if (learn.length) { notes.push('Vriendjes van 10 om nog te oefenen: ' + learn.map(name).join(', ') + '.'); weakTen = true; }
+    }
+    const gatTotal = wrongs.filter(function (x) { return x.o.t === 'g' && x.w === x.o.a + x.o.b; }).length;
+    if (G.length >= 3 && pc(G) < 60) notes.push('Sommen met een gat (4 + ? = 7) vindt ze nog lastig: ' + pc(G) + '% in één keer goed.' + (gatTotal >= 2 ? ' ' + gatTotal + ' keer gaf ze het getal achter de = als antwoord, in plaats van wat er nog bij moet.' : ''));
+    const off1 = wrongs.filter(function (x) { return Math.abs(x.w - x.o.ans) === 1; }).length;
+    if (off1 >= 3 && off1 >= wrongs.length * 0.3) notes.push(off1 + ' van de ' + wrongs.length + ' foute antwoorden zaten er precies 1 naast. Dan telt ze waarschijnlijk iets dubbel of slaat ze er een over.');
+    const swapM = wrongs.filter(function (x) { return x.o.t === 'm' && x.w === x.o.a + x.o.b; }).length;
+    const swapP = wrongs.filter(function (x) { return x.o.t === 'p' && x.o.a > x.o.b && x.w === x.o.a - x.o.b; }).length;
+    if (swapM >= 2) notes.push(swapM + ' keer telde ze bij een min-som op in plaats van af (bijvoorbeeld ' + wrongs.filter(function (x) { return x.o.t === 'm' && x.w === x.o.a + x.o.b; })[0].o.txt + ' = ' + wrongs.filter(function (x) { return x.o.t === 'm' && x.w === x.o.a + x.o.b; })[0].w + ').');
+    if (swapP >= 2) notes.push(swapP + ' keer haalde ze bij een plus-som eraf in plaats van erbij.');
+    const fast = median(S.filter(function (o) { return o.r === 0; }).map(function (o) { return o.ms; }));
+    if (first(S) >= 5 && fast && fast <= 4000) notes.push('Sommen die ze goed heeft, weet ze meestal binnen ' + fmtDur(fast) + '. Veel sommen kent ze dus al uit haar hoofd.');
+    else if (first(S) >= 5 && fast >= 12000) notes.push('Ze neemt de tijd: meestal ' + fmtDur(fast) + ' per goede som. Waarschijnlijk telt ze nog alles. In groep 2 is dat heel normaal.');
+    const helped = S.filter(function (o) { return o.r === 2; }).length;
+    if (helped / n >= 0.2) notes.push('Bij ' + helped + ' van de ' + n + ' sommen tikte ze op Help mij.');
+    html += listHtml('Wat valt op?', notes.length ? notes : ['Geen bijzonderheden: weinig fouten.']);
+
+    // Wat kun je doen?
+    const adv = levelAdvice('sommen', fin);
+    if (adv) tips.push(adv);
+    if (weakMin) tips.push('Speel eraf-sommen na met echte dingen: leg 6 snoepjes neer en eet er 2 op. Hoeveel zijn er nog?');
+    if (weakTen) tips.push('Oefen de vriendjes van 10 met je handen: steek 7 vingers op. Hoeveel vingers zijn er nog naar beneden?');
+    if (off1 >= 3 && off1 >= wrongs.length * 0.3) tips.push('Laat haar bij het tellen elk plaatje of stipje met haar vinger aanwijzen. Dan telt ze niets dubbel en slaat ze niets over.');
+    if (swapM >= 2 || swapP >= 2) tips.push('Laat haar bij elke som eerst het teken aanwijzen en vragen: "Komen er bij of gaan er af?"');
+    if (G.length >= 3 && pc(G) < 60) tips.push('Maak een som met een gat echt: "Je hebt 4 knikkers en je wilt er 7. Hoeveel moet je er nog krijgen?"');
+    if (!tips.length) tips.push(v[0] === 'good' ? 'Ze kan dit goed. Laat haar zelf bedenken hoe ze rekent: "Hoe wist je dat zo snel?"' : 'Reken samen een rondje en laat haar hardop vertellen hoe ze het uitrekent.');
+    html += listHtml('Wat kun je doen?', tips, 'tips');
+    return html;
+  }
+  function parentTabsHtml(sud) {
+    const tabs = parentTabs();
+    if (tabs.indexOf(parentTab) < 0) parentTab = 'sudoku';
+    if (tabs.length < 2) return sud;
+    const name = function (g) { return g === 'sudoku' ? '🧩 Sudoku' : GAMES[g].icon + ' ' + GAMES[g].name; };
+    return '<div class="rp-tabs" role="tablist" aria-label="Rapport per puzzel">' + tabs.map(function (g) {
+      return '<button type="button" role="tab" class="rp-tab" id="rp-tab-' + g + '" data-tab="' + g + '" aria-controls="rp-' + g + '" aria-selected="' + (g === parentTab) + '" tabindex="' + (g === parentTab ? 0 : -1) + '">' + name(g) + '</button>';
+    }).join('') + '</div>' + tabs.map(function (g) {
+      return '<div class="rp-panel" role="tabpanel" id="rp-' + g + '" aria-labelledby="rp-tab-' + g + '"' + (g === parentTab ? '' : ' hidden') + '>' + (g === 'sudoku' ? sud : altReportHtml(g)) + '</div>';
+    }).join('');
+  }
+  function bindParentTabs() {
+    const tabs = [].slice.call(document.querySelectorAll('.rp-tab'));
+    function pick(t, focus) {
+      parentTab = t.dataset.tab;
+      tabs.forEach(function (x) {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        $('rp-' + x.dataset.tab).hidden = !on;
+      });
+      if (focus) t.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (e) {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        pick(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
   }
   function parentLocksHtml() {
     return '<fieldset class="lock-group game-locks"><legend>Andere puzzels</legend>' +

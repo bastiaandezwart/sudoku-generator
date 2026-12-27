@@ -43,6 +43,11 @@ Onderaan Puzzelpret staat **"Voor ouders: hoe gaat het?"**. Je komt erin met een
 
 Het scherm geeft een conclusie over de laatste 10 puzzels, de verdeling van alle zetten, het verloop per puzzel, opvallende dingen (zoals snel opnieuw proberen na een fout, of korter nadenken bij foute zetten) en tips. Per puzzel zie je elke zet als een gekleurd bolletje. De gegevens staan alleen in de browser van het apparaat (`localStorage`, sleutel `puzzelpret:log`).
 
+Heeft Evi ook andere puzzels gespeeld, dan staan bovenaan tabbladen: een rapport per puzzel.
+
+- **Sommen**: elke som wordt bijgehouden. Je ziet hoeveel procent ze in één keer goed had, per soort som (erbij, eraf, over de 10, met een gat, vriendjes van 10) en per rondje. Het rapport noemt ook opvallende fouten: precies 1 ernaast (telfout), opgeteld bij een min-som, het getal achter de = gegeven bij een som met een gat. Ook staat erbij welke vriendjes van 10 ze al kent, met tips die daarbij passen.
+- **Nonogram, torenpuzzel en logigram**: een conclusie over de laatste 10 puzzels (opgelost, fouten en hulp), een tabel per niveau, de hartjes per puzzel, of ze sneller wordt of minder fouten maakt, advies over het niveau en tips voor die puzzel.
+
 ## Roosters
 
 | Grootte | Blokken | Cijfers |

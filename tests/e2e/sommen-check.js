@@ -98,7 +98,7 @@ const { chromium } = require('playwright');
   const [x, y] = (await p.textContent('#gate-q')).split('×').map(v => parseInt(v));
   await p.fill('#gate-input', String(x * y)); await p.click('#gate-form button');
   await p.waitForSelector('#parent-body:not([hidden])');
-  console.log('ouders: slot voor sommen =', await p.locator('#gl-sommen').count(), '| resultaten:', (await p.$$eval('.game-row b', bs => bs.map(x => x.textContent))).join(', '),
+  console.log('ouders: slot voor sommen =', await p.locator('#gl-sommen').count(), '| rapport:', (await p.$$eval('#rp-sommen .game-row b', bs => bs.map(x => x.textContent))).join(', '),
     '| demo zonder sommen-vrijspeel:', !(await p.$$eval('#demo-page option', os => os.map(o => o.value))).includes('unlock:sommen'));
   await p.click('#parent-close');
   console.log('scrollWidth', await p.evaluate(() => document.documentElement.scrollWidth), '| errors', errs);
